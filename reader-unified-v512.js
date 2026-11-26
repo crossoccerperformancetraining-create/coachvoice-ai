@@ -1,107 +1,60 @@
+/* v5.13 — unified reader: a single cancellable playback generation, explicit completion. */
 (() => {
-  'use strict';
-
-  const MODE_KEY = 'coachvoice-audio-mode-v512';
-  const POS_KEY = 'coachvoice-audio-position-v512';
-  let run = 0;
-
-  const clean = value => String(value || '').replace(/\s+/g, ' ').trim();
-  const mode = () => localStorage.getItem(MODE_KEY) || 'gemini';
-  const setMode = value => localStorage.setItem(MODE_KEY, value === 'device' ? 'device' : 'gemini');
-  const keyFor = text => {
-    let hash = 2166136261;
-    for (const char of text) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
-    return `cv512:${(hash >>> 0).toString(16)}`;
-  };
-  const chunks = text => {
-    const result = [];
-    let current = '';
-    for (const sentence of clean(text).match(/[^.!?]+[.!?]+|[^.!?]+$/g) || []) {
-      const next = current ? `${current} ${sentence.trim()}` : sentence.trim();
-      if (next.length > 2200 && current) { result.push(current); current = sentence.trim(); }
-      else current = next;
-    }
-    if (current) result.push(current);
-    return result;
-  };
-  const native = (text, language, onEnd) => {
-    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) throw Error('device_voice_unavailable');
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = language || 'pt-BR';
-    utterance.rate = .92;
-    utterance.onend = onEnd;
-    utterance.onerror = onEnd;
-    window.speechSynthesis.speak(utterance);
-  };
-
-  window.cvUnifiedRead = async function(text, options = {}) {
-    const full = clean(text);
-    if (!full) return;
-    const list = chunks(full);
-    const id = ++run;
-    const box = options.container || document.body;
-    let index = Number(localStorage.getItem(POS_KEY + ':' + keyFor(full)) || 0);
-    index = Math.max(0, Math.min(index, list.length - 1));
-    let stopped = false;
-    let playing = false;
-    let selected = mode();
-    const player = options.player || new Audio();
-
-    const controls = document.createElement('div');
-    controls.className = 'cv512-reader-controls';
-    controls.innerHTML = `<div class="cv512-reader-buttons">
-      <button type="button" data-action="play">▶ Ouvir</button>
-      <button type="button" data-action="prev">‹ Anterior</button>
-      <button type="button" data-action="next">Próxima ›</button>
-      <button type="button" data-action="stop">■ Parar</button>
-    </div><label>Voz <select data-action="mode"><option value="gemini">Voz natural</option><option value="device">Voz do aparelho</option></select></label>
-    <p data-status role="status">Parte ${index + 1} de ${list.length}. Toque em Ouvir.</p>`;
-    box.parentNode?.insertBefore(controls, box.nextSibling);
-    const status = controls.querySelector('[data-status]');
-    const update = message => { if (status) status.textContent = message || `Parte ${index + 1} de ${list.length}`; };
-    const persist = () => localStorage.setItem(POS_KEY + ':' + keyFor(full), String(index));
-    const finish = () => { playing = false; persist(); update(index >= list.length - 1 ? 'Leitura concluída.' : `Pausada na parte ${index + 1} de ${list.length}.`); };
-    const playPart = () => new Promise((resolve, reject) => {
-      if (id !== run || stopped) return resolve();
-      update(`Preparando parte ${index + 1} de ${list.length}…`);
-      const done = () => { player.onended = null; resolve(); };
-      if (selected === 'device') {
-        try { native(list[index], options.language || 'pt-BR', done); } catch (error) { reject(error); }
-        return;
-      }
-      if (typeof window.mentor531PlayAudio !== 'function') { reject(Error('gemini_voice_unavailable')); return; }
-      window.mentor531PlayAudio(list[index], {
-        player, box: controls, language: options.language || 'pt-BR',
-        onStatus: update, onEnded: done,
-        onBlocked: () => update('Áudio pronto. Toque em ▶ Ouvir para liberar no aparelho.'),
-        onError: () => reject(Error('gemini_voice_failed'))
-      }).catch(reject);
-    });
-    const play = async () => {
-      if (playing) return;
-      playing = true; stopped = false;
-      try {
-        while (index < list.length && id === run && !stopped) {
-          await playPart();
-          if (id !== run || stopped) break;
-          persist();
-          index += 1;
-        }
-        if (!stopped && index >= list.length) { index = list.length - 1; finish(); }
-      } catch (error) {
-        playing = false;
-        update(selected === 'gemini' ? 'A voz natural falhou. Você pode escolher Voz do aparelho.' : 'Não foi possível reproduzir esta parte.');
-        if (selected === 'gemini') controls.querySelector('[data-action="mode"]').focus();
-      }
-    };
-    const stop = () => { stopped = true; playing = false; run += 1; player.pause(); window.mentor531StopAudioPlayback?.(); window.speechSynthesis?.cancel(); update(`Pausada na parte ${index + 1} de ${list.length}.`); };
-    controls.querySelector('[data-action="play"]').onclick = play;
-    controls.querySelector('[data-action="stop"]').onclick = stop;
-    controls.querySelector('[data-action="prev"]').onclick = () => { stop(); index = Math.max(0, index - 1); persist(); update(`Parte ${index + 1} de ${list.length}.`); };
-    controls.querySelector('[data-action="next"]').onclick = () => { stop(); index = Math.min(list.length - 1, index + 1); persist(); update(`Parte ${index + 1} de ${list.length}.`); };
-    const select = controls.querySelector('[data-action="mode"]'); select.value = selected;
-    select.onchange = event => { selected = event.target.value; setMode(selected); stop(); update(`Voz alterada. Parte ${index + 1} de ${list.length}.`); };
-    return { stop, parts: list.length };
-  };
+ 'use strict';
+ const MODE_KEY='coachvoice-audio-mode-v512',POS_KEY='coachvoice-audio-position-v512';
+ let active=null;
+ const clean=v=>String(v??'').replace(/\s+/g,' ').trim();
+ const get=(k,f='')=>{try{return localStorage.getItem(k)??f;}catch{return f;}};
+ const put=(k,v)=>{try{localStorage.setItem(k,String(v));}catch{}};
+ const keyFor=text=>{let h=2166136261;for(const c of text)h=Math.imul(h^c.charCodeAt(0),16777619);return `cv512:${(h>>>0).toString(16)}`;};
+ function chunks(value,max=900){
+   let remaining=clean(value),out=[];
+   while(remaining.length>max){let cut=0;for(let i=Math.floor(max*.55);i<=max;i++)if(/\s/.test(remaining[i]||'')&&/[.!?;:]/.test(remaining[i-1]||''))cut=i;
+     if(!cut)cut=remaining.lastIndexOf(' ',max);if(cut<=0)cut=max;
+     out.push(remaining.slice(0,cut).trim());remaining=remaining.slice(cut).trim();}
+   if(remaining)out.push(remaining);return out;
+ }
+ window.cvUnifiedReaderInternals={chunks,keyFor};
+ window.cvUnifiedStop=()=>active?.stop();
+ window.cvUnifiedRead=async function(text,options={}){
+   const full=clean(text),box=options.container||document.body;if(!full)return;
+   if(active?.box===box&&active.full===full&&active.controls.isConnected){active.play();return active;}
+   active?.dispose();
+   const list=chunks(full),position=POS_KEY+':'+keyFor(full),positionV2=position+':v513';
+   let index=Math.max(0,Math.min(Number(get(positionV2,0))||0,list.length-1)),completed=false,playing=false,epoch=0,settle=null,blocked=false,selected=get(MODE_KEY,'gemini');
+   const player=options.player||new Audio();player.preload='auto';player.controls=true;
+   const controls=document.createElement('div');controls.className='cv512-reader-controls';controls.innerHTML=`<div class="cv512-reader-buttons"><button type="button" data-action="play">▶ Ouvir</button><button type="button" data-action="prev">‹ Anterior</button><button type="button" data-action="next">Próxima ›</button><button type="button" data-action="stop">■ Pausar</button></div><label>Voz <select data-action="mode"><option value="gemini">Voz natural</option><option value="device">Voz do aparelho</option></select></label><progress max="${list.length}" value="${index}" aria-label="Progresso da leitura"></progress><p data-status role="status"></p>`;
+   const select=controls.querySelector('select');select.value=selected;
+   if(!options.player){player.hidden=true;controls.append(player);}
+   if(box===document.body)box.append(controls);else box.after(controls);
+   const update=message=>{controls.querySelector('[data-status]').textContent=message||`Parte ${index+1} de ${list.length}`;controls.querySelector('progress').value=completed?list.length:index;controls.querySelector('[data-action="play"]').textContent=playing&&!blocked?'▶ Em reprodução':completed?'↻ Ouvir novamente':blocked?'▶ Liberar áudio':'▶ Ouvir / retomar';};
+   const persist=()=>put(positionV2,index);
+   function stop(){epoch++;playing=false;blocked=false;const pending=settle;settle=null;pending?.('cancelled');player.pause();window.mentor531StopAudioPlayback?.();window.coach5112Voice?.stop();window.speechSynthesis?.cancel();persist();update(`Pausada na parte ${index+1} de ${list.length}.`);}
+   function dispose(){stop();controls.remove();if(active?.controls===controls)active=null;}
+   async function part(turn){
+     if(selected==='device'){
+       if(window.coach5112Voice?.canSpeak?.())return window.coach5112Voice.speak(list[index],{lang:options.language||'pt-BR',onStatus:m=>{if(turn===epoch)update(m);}});
+       return new Promise(resolve=>{if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return resolve('error');settle=resolve;const u=new SpeechSynthesisUtterance(list[index]);u.lang=options.language||'pt-BR';u.rate=.92;u.onend=()=>resolve('completed');u.onerror=()=>resolve('error');window.speechSynthesis.speak(u);});
+     }
+     if(!window.mentor531PlayAudio)return 'error';
+     return new Promise(resolve=>{let done=false;const finish=result=>{if(done)return;done=true;resolve(result);};settle=finish;
+       window.mentor531PlayAudio(list[index],{player,box:controls,language:options.language||'pt-BR',onStatus:m=>{if(turn===epoch)update(`Parte ${index+1}/${list.length} · ${m}`);},onStart:()=>{if(turn===epoch){blocked=false;update();}},onEnded:()=>finish('completed'),onError:()=>finish('error'),onBlocked:()=>{if(turn===epoch){blocked=true;player.hidden=false;update('Safari bloqueou o início. Toque em Liberar áudio para continuar esta parte.');}}}).catch(()=>finish('error'));
+     });
+   }
+   async function play(){
+     if(playing){if(blocked){try{await player.play();}catch{update('Toque novamente para liberar o áudio.');}}return;}
+     if(completed){index=0;completed=false;persist();}
+     playing=true;const turn=++epoch;update();
+     while(turn===epoch&&index<list.length){const result=await part(turn);if(turn!==epoch)return;settle=null;blocked=false;
+       if(result!=='completed'){playing=false;persist();update('Áudio interrompido nesta parte. Retome ou altere a voz.');return;}
+       if(index===list.length-1){completed=true;playing=false;index=0;persist();update('Leitura concluída.');options.onComplete?.();return;}
+       index++;persist();update();
+     }
+   }
+   controls.querySelector('[data-action="play"]').onclick=play;
+   controls.querySelector('[data-action="stop"]').onclick=stop;
+   for(const [action,delta] of [['prev',-1],['next',1]])controls.querySelector(`[data-action="${action}"]`).onclick=()=>{stop();completed=false;index=Math.min(list.length-1,Math.max(0,index+delta));persist();update();};
+   select.onchange=()=>{stop();selected=select.value;put(MODE_KEY,selected);update('Voz alterada. Retome a leitura.');};
+   active={box,full,controls,stop,dispose,play,parts:list.length};update();if(options.autoplay!==false)play();return active;
+ };
 })();

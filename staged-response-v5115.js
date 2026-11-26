@@ -32,11 +32,12 @@
      next.hidden=current>=actual.length-1;all.hidden=current>=actual.length-1;
      next.textContent=current===actual.length-2?'Ver última parte':'Continuar leitura';
    };
-   next.addEventListener('click',()=>{current=Math.min(actual.length-1,current+1);render();});
-   all.addEventListener('click',()=>{current=actual.length-1;render();});
+   next.addEventListener('click',()=>{window.cvUnifiedStop?.();window.coach5112Voice?.stop();current=Math.min(actual.length-1,current+1);render();});
+   all.addEventListener('click',()=>{window.cvUnifiedStop?.();window.coach5112Voice?.stop();current=actual.length-1;render();});
    read.addEventListener('click',()=>{
      const text=items.filter(x=>stageAt(x.group)===current).map(x=>x.element.innerText||x.element.textContent||'').join('\n').trim();
      if(!text)return;
+     if(window.cvUnifiedRead){window.cvUnifiedRead(text,{container:bar,language:'pt-BR'});return;}
      const engine=window.coach5112Voice;
      if(engine?.speak){engine.speak(text,{lang:'pt-BR'}).then(status=>{if(status!=='completed')label.textContent='Não foi possível tocar a voz. Você pode ler o texto acima.';});}
      else if(window.speechSynthesis&&window.SpeechSynthesisUtterance){window.speechSynthesis.cancel();const utterance=new window.SpeechSynthesisUtterance(text);utterance.lang='pt-BR';window.speechSynthesis.speak(utterance);}
