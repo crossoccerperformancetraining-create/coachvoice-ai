@@ -14,6 +14,7 @@ function parseRSS(xml){
   const seen=new Set(); const result=[];
   for(const [,block] of items){
     const title=extract(block,'title'),url=extract(block,'link'),source=extract(block,'source')||'Google Notícias',date=extract(block,'pubDate');
+    if(/grupos? (de|do|no) (whatsapp|telegram)|apostas esportivas|cassino/i.test(title))continue;
     if(!title||!/^https:\/\/news\.google\.com\//i.test(url)||seen.has(url))continue;
     seen.add(url); result.push({title,url,source, publishedAt:Number.isFinite(Date.parse(date))?new Date(date).toISOString():null, status:'noticia-nao-verificada'});
   }
