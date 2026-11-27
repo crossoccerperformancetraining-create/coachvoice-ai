@@ -46,7 +46,7 @@
  }
  function growth(){const reading=document.querySelector('#growth55Readable');if(!reading)return;
   const children=Array.from(reading.children),devotional=reading.classList.contains('devotional-reading');
-  const buckets=devotional?[0,0,1,2]:[0,0,1,1,2,2];
+  const buckets=devotional?[0,0,1,1,2,2,2]:[0,0,1,1,2,2];
   mount(document.getElementById('growth55ModalBody'),children.map((element,i)=>({element,group:buckets[Math.min(i,buckets.length-1)]})));
  }
  function study(){const output=document.querySelector('#study56StudyResult .study56-output');if(!output)return;

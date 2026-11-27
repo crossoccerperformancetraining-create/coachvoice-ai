@@ -1,5 +1,5 @@
-# CoachVoice AI v5.13.0 — Mentor de evolução do treinador
+# CoachVoice AI v5.14.0 — Além dos 90 Minutos
 
-Atualização incremental da base v5.12.0 enviada. Consulte [LEIA-V5.13.0-MENTOR.md](LEIA-V5.13.0-MENTOR.md) para alterações, limites, validação e integração com GitHub/Vercel.
+Atualização incremental da base V5.13.0. Consulte [LEIA-V5.14.0-DEVOCIONAL.md](LEIA-V5.14.0-DEVOCIONAL.md) e [LEIA-V5.13.0-MENTOR.md](LEIA-V5.13.0-MENTOR.md).
 
-Os arquivos e guias anteriores permanecem no pacote. Não inclua segredos nem o índice privado dos livros no repositório.
+Preserve a versão publicada. Não inclua segredos, livros privados ou manuscritos privados no repositório público.
