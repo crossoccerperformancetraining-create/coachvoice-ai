@@ -1,5 +1,5 @@
-# CoachVoice AI v5.14.0 — Além dos 90 Minutos
+# CoachVoice AI V5.14.1 — Além dos 90 Minutos
 
-Atualização incremental da base V5.13.0. Consulte [LEIA-V5.14.0-DEVOCIONAL.md](LEIA-V5.14.0-DEVOCIONAL.md) e [LEIA-V5.13.0-MENTOR.md](LEIA-V5.13.0-MENTOR.md).
+Correção incremental da base V5.14.0. Consulte [LEIA-V5.14.1-DEVOCIONAL.md](LEIA-V5.14.1-DEVOCIONAL.md).
 
-Preserve a versão publicada. Não inclua segredos, livros privados ou manuscritos privados no repositório público.
+Preserve a versão publicada, as configurações existentes e os dados do navegador. Não inclua segredos, livros privados ou manuscritos privados no repositório público.

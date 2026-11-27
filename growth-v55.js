@@ -113,9 +113,9 @@ function modal(title,eyebrow,body){
 }
 window.growth55CloseModal=function(){devotionalRequest++;window.cvUnifiedStop?.();document.getElementById('growth55Modal')?.classList.add('hidden');document.body.classList.remove('growth55-modal-open');try{speechSynthesis.cancel();}catch{}};
 
-function speak(text){
+function speak(text,container){
   if(window.cvUnifiedRead){
-    const article=document.getElementById('growth55Readable');
+    const article=container||document.getElementById('growth55Readable');
     cvUnifiedRead(text,{container:article,language:'pt-BR'});
     return;
   }
@@ -126,30 +126,44 @@ function speak(text){
   try{const p=JSON.parse(localStorage.getItem('coachvoice-v52-settings')||'{}');u.rate=Number(p.voiceRate)||1;}catch{u.rate=1;}
   speechSynthesis.speak(u);
 }
-window.growth55SpeakCurrent=function(){const el=document.getElementById('growth55Readable');if(el?.classList.contains('devotional-reading')&&currentDisplayed.devotional){speak(currentDisplayed.devotional.title+'\n\n'+devotionalText(currentDisplayed.devotional));return;}if(el)speak(el.textContent)};
+window.growth55SpeakCurrent=function(){const el=document.getElementById('growth55Readable');if(el?.classList.contains('devotional-reading')&&currentDisplayed.devotional){speak(currentDisplayed.devotional.title+'\n\n'+devotionalText(currentDisplayed.devotional),document.getElementById('cv5141AudioAnchor'));return;}if(el)speak(el.textContent)};
 
 function devotionalToolbar(date){
   const done=history().some(x=>x.id===`devotional:${date}`&&x.completed),fav=history().some(x=>x.id===`devotional:${date}`&&x.important);
   return `<div class="cv514-dev-tools"><label>Calendário anual <input type="date" id="cv514DevDate" value="${esc(date)}" aria-label="Data do devocional"></label><button type="button" onclick="growth55OpenDevotional(false,document.getElementById('cv514DevDate').value)">Abrir data</button><button type="button" onclick="growth55OpenDevotional()">Hoje</button><button type="button" onclick="growth55DevArchive()">Histórico</button><small id="cv514DevStatus">Dia ${dayOfYear(date)} do ano · ${done?'Concluído':'A ler'}${fav?' · Favorito':''}</small></div>`;
 }
+const devIcons=['<path d="M12 7c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V6c-4-1-7-1-10 1v14"/>','<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/>','<circle cx="12" cy="7" r="4"/><path d="M4 22v-2a8 8 0 0 1 16 0v2"/>','<rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 11h6M9 15h6M9 19h6"/>','<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>','<path d="M3 13l4 4 5-5m-8 9 4-4 4 4 9-9m-8-7 3 3 3-3a2 2 0 0 1 3 3l-6 6-6-6a2 2 0 0 1 3-3Z"/>','<path d="M21 11.5a9 9 0 0 1-9.5 9 10 10 0 0 1-4-.9L3 21l1.4-4.5a9 9 0 1 1 16.6-5Z"/>'];
+function devotionalRows(d){return [
+ ['PASSAGEM BÍBLICA',d.passage,d.reference],['REFLEXÃO BÍBLICA',d.reflection],['REFLEXÃO PARA O ATLETA',d.athleteReflection],['REFLEXÃO PARA O TREINADOR',d.coachReflection],['APLICAÇÃO PRÁTICA NO FUTEBOL',d.practice],['ORAÇÃO DIÁRIA',d.prayer],['PERGUNTA PARA REFLEXÃO',d.question]
+];}
+function devotionalMarkup(d){return devotionalRows(d).map(([label,value,reference],i)=>`<section class="cv5141-section" data-dev-section="${i}"><svg class="cv5141-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${devIcons[i]}</svg><div><h3>${label.charAt(0)+label.slice(1).toLocaleLowerCase('pt-BR')}</h3>${reference?`<strong class="cv5141-reference">${esc(reference)} · paráfrase</strong>`:''}<p>${esc(value)}</p><button type="button" class="cv5141-section-audio" onclick="growth55DevListenSection(${i})" aria-label="Ouvir ${esc(label.toLowerCase())}">▷ Ouvir esta seção</button></div></section>`).join('');}
+let devotionalStage=-1;
+window.growth55DevListenSection=function(i){const d=currentDisplayed.devotional,row=d&&devotionalRows(d)[i];if(!row)return;speak([row[0],row[2],row[1]].filter(Boolean).join('. '),document.getElementById('cv5141AudioAnchor'));};
+window.growth55DevSetStage=function(stage){
+ const article=document.getElementById('growth55Readable');if(!article?.classList.contains('devotional-reading'))return;
+ devotionalStage=stage<0?-1:Math.max(0,Math.min(6,stage));
+ article.querySelectorAll('[data-dev-section]').forEach(el=>{el.hidden=devotionalStage>=0&&Number(el.dataset.devSection)!==devotionalStage;});
+ document.getElementById('cv5141StageNav').hidden=devotionalStage<0;
+ document.getElementById('cv5141StageStatus').textContent=devotionalStage<0?'Leitura completa · 7 seções':`Seção ${devotionalStage+1} de 7`;
+ document.getElementById('cv5141Prev').disabled=devotionalStage<=0;document.getElementById('cv5141Next').disabled=devotionalStage>=6;
+};
+window.growth55DevMove=function(delta){window.cvUnifiedStop?.();window.growth55DevSetStage(Math.max(0,Math.min(6,devotionalStage+delta)));};
+window.growth55DevListenStage=function(){if(devotionalStage>=0)window.growth55DevListenSection(devotionalStage);};
 window.growth55OpenDevotional=async function(force=false,date=dayKey()){
   if(!validDate(date)){window.toast?.('Selecione uma data válida.');return;}
   const request=++devotionalRequest;devotionalDate=date;
   modal('Preparando seu momento…','ALÉM DOS 90 MINUTOS','<div class="growth55-loading"><span></span><p>Preparando a leitura para a data selecionada.</p></div>');
   const d=await getDevotional(force,date);if(request!==devotionalRequest)return;currentDisplayed.devotional=d;
   const note=read(DEV_NOTES,{})[date]||'';
-  modal(d.title||'Devocional','ALÉM DOS 90 MINUTOS · '+date.split('-').reverse().join('/'),`
-    ${devotionalToolbar(date)}
+  modal('Além dos 90 Minutos','DEVOCIONAL DIÁRIO · '+date.split('-').reverse().join('/'),`
+    <div class="cv5141-hero"><span>DEVOCIONAL DIÁRIO</span><h2>Além dos 90 Minutos</h2><p>Fé, caráter, liderança e propósito.</p></div>
+    <div class="cv5141-theme"><small>LEITURA DE ${esc(date.split('-').reverse().join('/'))}</small><h2>${esc(d.title||'Devocional')}</h2></div>
+    <div class="cv5141-mode"><button type="button" onclick="growth55SpeakCurrent()">▷ Ouvir tudo</button><button type="button" onclick="growth55DevSetStage(-1)">Leitura completa</button><button type="button" onclick="growth55DevSetStage(0)">Por etapas</button><small id="cv5141StageStatus">Leitura completa · 7 seções</small></div>
+    <div id="cv5141AudioAnchor"></div>
+    <div id="cv5141StageNav" class="cv5141-mode" hidden><button id="cv5141Prev" onclick="growth55DevMove(-1)">Anterior</button><button onclick="growth55DevListenStage()">▷ Ouvir etapa</button><button id="cv5141Next" onclick="growth55DevMove(1)">Próxima</button></div>
     <p class="growth55-source-note" role="status">${d.__fixedBook?'Texto da obra importada.':d.__localExample?'IA indisponível ou resposta incompleta. Exemplo local de apoio; não é uma nova leitura da obra.':'Leitura gerada por IA para esta data; não é texto da obra autoral fixa.'}</p>
-    <article id="growth55Readable" class="growth55-reading devotional-reading">
-      <div class="growth55-reference"><span>PASSAGEM BÍBLICA · PARÁFRASE</span><strong>${esc(d.reference)}</strong><p>${esc(d.passage)}</p></div>
-      <section><span>REFLEXÃO BÍBLICA</span><p>${esc(d.reflection)}</p></section>
-      <section class="cv514-athlete"><span>REFLEXÃO PARA O ATLETA</span><p>${esc(d.athleteReflection)}</p></section>
-      <section class="cv514-coach"><span>REFLEXÃO PARA O TREINADOR</span><p>${esc(d.coachReflection)}</p></section>
-      <section class="practice"><span>APLICAÇÃO PRÁTICA NO FUTEBOL</span><strong>${esc(d.practice)}</strong></section>
-      <section class="prayer"><span>ORAÇÃO DO DIA</span><p>${esc(d.prayer)}</p></section>
-      <section><span>PERGUNTA PARA REFLEXÃO</span><p>${esc(d.question)}</p></section>
-    </article>
+    <article id="growth55Readable" class="growth55-reading devotional-reading cv5141-reading">${devotionalMarkup(d)}</article>
+    ${devotionalToolbar(date)}
     <div class="growth55-actions">
       <button onclick="growth55SpeakCurrent()">Ouvir tudo</button>
       <button onclick="growth55Talk('devotional')">Conversar com mentor</button>
@@ -160,7 +174,7 @@ window.growth55OpenDevotional=async function(force=false,date=dayKey()){
     </div>
     <div class="cv514-dev-note"><label for="cv514DevNote">Minhas anotações (privadas neste navegador)</label><textarea id="cv514DevNote" rows="3" placeholder="O que aprendi hoje?">${esc(note)}</textarea><button type="button" onclick="growth55DevSaveNote()">Salvar anotação</button></div>
     <details class="cv514-dev-note"><summary>Obra fixa · importar as 365 leituras</summary><p>Importe um JSON com 365 textos autorais completos, indexados por mês e dia (MM-DD). A obra importada tem prioridade sobre a IA. Em 29/02, a leitura de 28/02 é usada novamente.</p><input type="file" accept=".json,application/json" aria-label="Importar obra em JSON" onchange="growth55DevImport(this.files[0])"></details>`);
-  window.coach5115Stages?.growth();
+  window.growth55DevSetStage(-1);
 };
 window.devotionalDateValue=()=>devotionalDate||dayKey();
 window.growth55DevSaveNote=function(){const notes=read(DEV_NOTES,{});notes[devotionalDate]=document.getElementById('cv514DevNote').value;try{save(DEV_NOTES,notes);window.toast?.('Anotação salva neste navegador.');}catch{window.toast?.('Não foi possível salvar a anotação.');}};

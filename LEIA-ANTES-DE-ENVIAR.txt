@@ -1,5 +1,4 @@
-COACHVOICE AI 5.6 — CONVERSA + CENTRAL INTEGRADAS
-Leia LEIA-V5.6-INTEGRACAO.md para atualizar o GitHub.
-Este pacote completo reúne a conversa manual enviada e a Central do Treinador.
-Envie o conteúdo extraído para a raiz do repositório, incluindo api.
-Não limpe os dados do navegador. Mantenha suas variáveis privadas na Vercel.
+COACHVOICE AI V5.14.1 — ALÉM DOS 90 MINUTOS
+Leia LEIA-V5.14.1-DEVOCIONAL.md.
+Para uma instalação V5.14.0 existente, prefira o ZIP incremental.
+Não limpe os dados do navegador. Mantenha as variáveis privadas na Vercel.
