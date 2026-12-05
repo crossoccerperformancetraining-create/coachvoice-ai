@@ -12,7 +12,7 @@
    try{if(navigator.audioSession && 'type' in navigator.audioSession){navigator.audioSession.type=type;record('audio-session',navigator.audioSession.type);}}catch(e){record('audio-session-falha',e?.name||'indisponivel');}
  }
  const canSpeak=()=>typeof window.speechSynthesis!=='undefined' && typeof window.SpeechSynthesisUtterance!=='undefined';
- const getMode=()=>{try{return localStorage.getItem(KEY)==='gemini'?'gemini':'stable';}catch{return 'stable';}};
+ const getMode=()=>{try{return localStorage.getItem(KEY)==='stable'?'stable':'gemini';}catch{return 'gemini';}};
  const setMode=value=>{const mode=value==='gemini'?'gemini':'stable';try{localStorage.setItem(KEY,mode);}catch{}window.dispatchEvent?.(new Event('coachvoice:voice-mode'));return mode;};
  let active=null,primedAt=0;
  const synth=()=>window.speechSynthesis;

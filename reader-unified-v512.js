@@ -17,19 +17,20 @@
  window.cvUnifiedReaderInternals={chunks,keyFor};
  window.cvUnifiedStop=()=>active?.stop();
  window.cvUnifiedRead=async function(text,options={}){
-   const full=clean(text),box=options.container||document.body;if(!full)return;
-   if(active?.box===box&&active.full===full&&active.controls.isConnected){active.play();return active;}
+   const full=clean(text),box=options.container||document.body,profile=options.profile||'reading';if(!full)return;
+   if(active?.box===box&&active.full===full&&active.profile===profile&&active.controls.isConnected){active.play();return active;}
    active?.dispose();
    const list=chunks(full),position=POS_KEY+':'+keyFor(full),positionV2=position+':v513';
-   let index=Math.max(0,Math.min(Number(get(positionV2,0))||0,list.length-1)),completed=false,playing=false,epoch=0,settle=null,blocked=false,selected=get(MODE_KEY,'gemini');
+   let lastFailure='',pausedInPlace=false,mediaStarted=false;let index=Math.max(0,Math.min(Number(get(positionV2,0))||0,list.length-1)),completed=false,playing=false,epoch=0,settle=null,blocked=false,selected=get(MODE_KEY,'gemini');
    const player=options.player||new Audio();player.preload='auto';player.controls=true;
-   const controls=document.createElement('div');controls.className='cv512-reader-controls';controls.innerHTML=`<div class="cv512-reader-buttons"><button type="button" data-action="play">▶ Ouvir</button><button type="button" data-action="prev">‹ Anterior</button><button type="button" data-action="next">Próxima ›</button><button type="button" data-action="stop">■ Pausar</button></div><label>Voz <select data-action="mode"><option value="gemini">Voz natural</option><option value="device">Voz do aparelho</option></select></label><progress max="${list.length}" value="${index}" aria-label="Progresso da leitura"></progress><p data-status role="status"></p>`;
+   const controls=document.createElement('div');controls.className='cv512-reader-controls';controls.innerHTML=`<div class="cv512-reader-buttons"><button type="button" data-action="play">▶ Ouvir</button><button type="button" data-action="prev">‹ Anterior</button><button type="button" data-action="next">Próxima ›</button><button type="button" data-action="stop">■ Pausar</button></div><label>Voz <select data-action="mode"><option value="gemini">Voz de IA · Gemini</option><option value="device">Voz do aparelho</option></select></label><progress max="${list.length}" value="${index}" aria-label="Progresso da leitura"></progress><p data-status role="status"></p>`;
    const select=controls.querySelector('select');select.value=selected;
    if(!options.player){player.hidden=true;controls.append(player);}
    if(box===document.body)box.append(controls);else box.after(controls);
-   const update=message=>{controls.querySelector('[data-status]').textContent=message||`Parte ${index+1} de ${list.length}`;controls.querySelector('progress').value=completed?list.length:index;controls.querySelector('[data-action="play"]').textContent=playing&&!blocked?'▶ Em reprodução':completed?'↻ Ouvir novamente':blocked?'▶ Liberar áudio':'▶ Ouvir / retomar';};
+   const update=message=>{controls.querySelector('[data-status]').textContent=message||`Parte ${index+1} de ${list.length}`;controls.querySelector('progress').value=completed?list.length:index;controls.querySelector('[data-action="play"]').textContent=pausedInPlace?'▶ Retomar do ponto atual':playing&&!blocked?'▶ Em reprodução':completed?'↻ Ouvir novamente':blocked?'▶ Liberar áudio':'▶ Ouvir / retomar';};
    const persist=()=>put(positionV2,index);
-   function stop(){epoch++;playing=false;blocked=false;const pending=settle;settle=null;pending?.('cancelled');player.pause();window.mentor531StopAudioPlayback?.();window.coach5112Voice?.stop();window.speechSynthesis?.cancel();persist();update(`Pausada na parte ${index+1} de ${list.length}.`);}
+   function stop(){epoch++;playing=false;blocked=false;pausedInPlace=false;mediaStarted=false;const pending=settle;settle=null;pending?.('cancelled');player.pause();window.mentor531StopAudioPlayback?.();window.coach5112Voice?.stop();window.speechSynthesis?.cancel();persist();update(`Pausada na parte ${index+1} de ${list.length}.`);}
+   function pause(){if(selected==='gemini'&&playing&&mediaStarted&&!blocked){player.pause();pausedInPlace=true;persist();update(`Voz de IA pausada · parte ${index+1} de ${list.length}.`);return;}stop();}
    function dispose(){stop();controls.remove();if(active?.controls===controls)active=null;}
    async function part(turn){
      if(selected==='device'){
@@ -38,23 +39,23 @@
      }
      if(!window.mentor531PlayAudio)return 'error';
      return new Promise(resolve=>{let done=false;const finish=result=>{if(done)return;done=true;resolve(result);};settle=finish;
-       window.mentor531PlayAudio(list[index],{player,box:controls,language:options.language||'pt-BR',onStatus:m=>{if(turn===epoch)update(`Parte ${index+1}/${list.length} · ${m}`);},onStart:()=>{if(turn===epoch){blocked=false;update();}},onEnded:()=>finish('completed'),onError:()=>finish('error'),onBlocked:()=>{if(turn===epoch){blocked=true;player.hidden=false;update('Safari bloqueou o início. Toque em Liberar áudio para continuar esta parte.');}}}).catch(()=>finish('error'));
+       window.mentor531PlayAudio(list[index],{player,box:controls,language:options.language||'pt-BR',profile,onStatus:m=>{if(turn===epoch)update(`Parte ${index+1}/${list.length} · ${m}`);},onStart:()=>{if(turn===epoch){blocked=false;pausedInPlace=false;mediaStarted=true;update();}},onEnded:()=>finish('completed'),onError:()=>finish('error'),onBlocked:()=>{if(turn===epoch){blocked=true;player.hidden=false;update('Safari bloqueou o início. Toque em Liberar áudio para continuar esta parte.');}}}).catch(e=>{if(turn===epoch)lastFailure=e?.message||'Voz de IA indisponível.';finish('error');});
      });
    }
    async function play(){
-     if(playing){if(blocked){try{await player.play();}catch{update('Toque novamente para liberar o áudio.');}}return;}
+     if(playing){if(blocked||pausedInPlace){try{await player.play();}catch{update('Toque novamente para liberar o áudio.');}}return;}
      if(completed){index=0;completed=false;persist();}
-     playing=true;const turn=++epoch;update();
-     while(turn===epoch&&index<list.length){const result=await part(turn);if(turn!==epoch)return;settle=null;blocked=false;
-       if(result!=='completed'){playing=false;persist();update('Áudio interrompido nesta parte. Retome ou altere a voz.');return;}
+     lastFailure='';playing=true;const turn=++epoch;update();
+     while(turn===epoch&&index<list.length){const result=await part(turn);if(turn!==epoch)return;settle=null;blocked=false;pausedInPlace=false;mediaStarted=false;
+       if(result!=='completed'){playing=false;persist();update((lastFailure?lastFailure+' ':'')+'Áudio interrompido nesta parte. Retome ou altere a voz.');return;}
        if(index===list.length-1){completed=true;playing=false;index=0;persist();update('Leitura concluída.');options.onComplete?.();return;}
        index++;persist();update();
      }
    }
    controls.querySelector('[data-action="play"]').onclick=play;
-   controls.querySelector('[data-action="stop"]').onclick=stop;
+   controls.querySelector('[data-action="stop"]').onclick=pause;
    for(const [action,delta] of [['prev',-1],['next',1]])controls.querySelector(`[data-action="${action}"]`).onclick=()=>{stop();completed=false;index=Math.min(list.length-1,Math.max(0,index+delta));persist();update();};
    select.onchange=()=>{stop();selected=select.value;put(MODE_KEY,selected);update('Voz alterada. Retome a leitura.');};
-   active={box,full,controls,stop,dispose,play,parts:list.length};update();if(options.autoplay!==false)play();return active;
+   active={box,full,profile,controls,stop,dispose,play,parts:list.length};update();if(options.autoplay!==false)play();return active;
  };
 })();

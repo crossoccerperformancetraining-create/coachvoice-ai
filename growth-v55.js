@@ -75,7 +75,7 @@ async function getDevotional(force=false,date=dayKey()){
   const old=storedDev(date);
   if(!force&&isCompleteDev(old)&&!old.__localExample)return old;
   const identity=typeof window.getCoachIdentity==='function'?window.getCoachIdentity():{};
-  let result;try{result=await ai('growth-devotional',{date,coachName:identity.name||'',language:'pt-BR',series:'Além dos 90 Minutos',previousReading:old&&!force?{title:old.title,reference:old.reference,passage:old.passage,reflection:old.reflection,practice:old.practice,prayer:old.prayer}:undefined});}catch{result={__error:true};}
+  let result;try{result=await ai('growth-devotional',{date,coachName:identity.name||'',language:'pt-BR',series:'Além dos 90 Minutos',recentThemes:Object.entries(devArchive()).filter(([k,v])=>k<date&&isCompleteDev(v)).sort(([a],[b])=>b.localeCompare(a)).slice(0,14).map(([date,v])=>({date,title:v.title,reference:v.reference})),previousReading:old&&!force?{title:old.title,reference:old.reference,passage:old.passage,reflection:old.reflection,practice:old.practice,prayer:old.prayer}:undefined});}catch{result={__error:true};}
   if(!result?.__error&&isCompleteDev(result)){try{if(old&&!isCompleteDev(old)){const legacy=read('coachvoice-devotional-legacy-v514',{});if(!legacy[date]){legacy[date]=old;save('coachvoice-devotional-legacy-v514',legacy);}}saveDev(date,result);}catch{window.toast?.('Leitura disponível, mas não foi possível salvá-la neste navegador.');}return result;}
   if(isCompleteDev(old)&&!old.__localExample)return old;
   // Preserve the previous incomplete reading unchanged; do not present invented fields as its original content.
@@ -116,7 +116,7 @@ window.growth55CloseModal=function(){devotionalRequest++;window.cvUnifiedStop?.(
 function speak(text,container){
   if(window.cvUnifiedRead){
     const article=container||document.getElementById('growth55Readable');
-    cvUnifiedRead(text,{container:article,language:'pt-BR'});
+    cvUnifiedRead(text,{container:article,language:'pt-BR',profile:document.getElementById('growth55Readable')?.classList.contains('devotional-reading')?'devotional':'reading'});
     return;
   }
   if(window.coach5112Voice?.speak){window.coach5112Voice.speak(text,{lang:'pt-BR'});return;}
@@ -222,7 +222,7 @@ window.growth55Talk=async function(type){
     :[data.idea,data.why,data.example,data.practice].filter(Boolean).join(' ');
   growth55CloseModal();
   if(typeof window.go==='function')go('mentor');
-  window.coach54OpenSession?.('mentor',{scenario:data.title||'Reflexão',goal:'Conversar sobre a reflexão selecionada.',useTeam:false,studyContext:{purpose:'reflection',title:data.title,body:body.slice(0,3500)}});
+  window.coach54OpenSession?.('mentor',{scenario:data.title||'Reflexão',goal:'Conversar sobre a reflexão selecionada.',useTeam:false,studyContext:{purpose:'reflection',title:data.title,body:body.slice(0,10000),date:type==='devotional'?devotionalDate:dayKey(),source:data.__fixedBook?'obra importada':data.__localExample?'exemplo local':'leitura gerada por IA'}});
 };
 
 window.growth55OpenLibrarySetup=function(){

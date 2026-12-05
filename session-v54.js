@@ -207,7 +207,7 @@ async function transcribe(blob,seconds,kind){
 function textMetrics(text,seconds=0){const words=String(text).trim().split(/\s+/).filter(Boolean).length;return{words,seconds,wpm:seconds?Math.round(words/seconds*60):null,fillers:(String(text).match(/\b(né|tipo|assim|basicamente|you know|like|o sea|este)\b/gi)||[]).length};}
 async function sendText(){if(!s||s.finished||!['ready','idle','paused','error'].includes(s.phase))return;const value=$('cv54Text').value.trim();if(!value)return;if(!s.started){$('cv54Capture').value='text';await start();}if(s.phase==='speaking'||s.finished)return;append('user',value,{metric:textMetrics(value)});s.metrics.push(textMetrics(value));$('cv54Text').value='';if(s.options.onText)s.options.onText(value);await respond();}
 function agendaContext(){return {tasks:read('coachvoice-dashboard-tasks-v50',[]).filter(t=>t.day===day()&&!t.done).slice(0,5).map(t=>({title:t.title,time:t.time})),events:read('coachvoice-agenda-v52',[]).filter(e=>e.date===day()).slice(0,5).map(e=>({title:e.title,time:e.time,duration:e.duration}))};}
-function payload(){return {area:s.area,title:s.title,scenario:s.scenario,goal:s.goal,language:s.language,level:s.level,conversationMode:s.conversationMode||'free',target:s.options.target||'',studyContext:s.options.studyContext||null,competitionContext:s.options.competitionContext||(s.project?.competitionWatch?window.coach58ProjectStudyContext?.(s.project.competitionWatch):null)||null,coachPreferences:read('coachvoice-v52-settings',{}),teamContext:s.project,contextChoice:s.project?'team':'general',history:s.history.slice(-8).map(h=>({role:h.role,text:h.text.slice(0,1100)})),shortReply:!!s.shortReply,metrics:s.metrics.slice(-2),agenda:['dashboard','daily','coachprep','matchday'].includes(s.area)?agendaContext():undefined};}
+function payload(){return {area:s.area,title:s.title,scenario:s.scenario,goal:s.goal,language:s.language,level:s.level,conversationMode:s.conversationMode||'free',target:s.options.target||'',studyContext:s.options.studyContext||null,competitionContext:s.options.competitionContext||(s.project?.competitionWatch?window.coach58ProjectStudyContext?.(s.project.competitionWatch):null)||null,coachPreferences:read('coachvoice-v52-settings',{}),teamContext:s.project,contextChoice:s.project?'team':'general',history:s.history.slice(-10).map((h,i,a)=>({role:h.role,text:h.text.slice(0,i===a.length-1?5000:1100)})),dailyContext:s.project?null:s.options.dailyContext||null,shortReply:!!s.shortReply,metrics:s.metrics.slice(-2),agenda:['dashboard','daily','coachprep','matchday'].includes(s.area)?agendaContext():undefined};}
 async function respond(){if(!s||s.finished||s.finishing||s.phase==='thinking')return;
   // Evita repetir imediatamente solicitações quando a própria API já confirmou cota esgotada.
   if(s.lastQuotaAt&&Date.now()-s.lastQuotaAt<45000){setPhase('error');setStatus('O limite do Gemini foi atingido há pouco. Sua conversa e suas falas estão salvas. Aguarde a liberação da cota antes de tentar novamente.','error');$('cv54RetryAI').hidden=false;return;}
@@ -269,7 +269,7 @@ async function playServerSegment(segment,session,turn){
       const settle=value=>{if(done)return;done=true;resolve(value);};
       s.resolveSpeech=()=>settle('cancelled');
       window.mentor531PlayAudio(segment.text,{
-        player:$('cv54Audio'),box:$('cv54PlaybackBox'),language:segment.lang,
+        player:$('cv54Audio'),box:$('cv54PlaybackBox'),language:segment.lang,profile:'conversation',
         onStatus:text=>{if(turn===generation&&s===session)setStatus(text,'speaking');},
         onEnded:()=>settle('completed'),onBlocked:()=>settle('blocked'),onError:()=>settle('error')
       }).catch(reject);
@@ -320,8 +320,8 @@ async function speakSequence(segments,continueListening=false){
     }
     if(result!=='completed'){
       window.mentor531StopAudioPlayback?.();
-      setStatus('Som selecionado indisponível. Tentando a voz estável do iPhone…','error');
-      const fallback=mediaAttempted?'error':window.coach5112Voice?.canSpeak()?await window.coach5112Voice.speak(segment.text,{lang:segment.lang,rate:voiceRate()}):'unavailable';
+      setStatus('Voz selecionada indisponível. Verificando alternativa do aparelho…','error');
+      const fallback=(!stable&&mediaAttempted&&window.coach5112Voice?.canSpeak())?await window.coach5112Voice.speak(segment.text,{lang:segment.lang,rate:voiceRate(),onStatus:m=>setStatus('Voz do aparelho (alternativa): '+m,'speaking')}):'unavailable';
       if(turn!==generation||s!==session||s.pausedAt||s.finishing)return;
       if(fallback==='blocked'){
         s.blockedSpeech={segments:segments.slice(i),continueListening};

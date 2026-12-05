@@ -371,6 +371,33 @@
           "value": "public, max-age=0, must-revalidate"
         }
       ]
+    },
+    {
+      "source": "/prime-news-v516.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/prime-news-v516.css",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/prime-news-topics.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
     }
   ],
   "functions": {
@@ -386,6 +413,9 @@
     "api/transcribe.js": {
       "maxDuration": 30
     },
+    "api/tts.js": {
+      "maxDuration": 60
+    },
     "api/mentor-voice.js": {
       "maxDuration": 60
     },
@@ -400,6 +430,12 @@
     },
     "api/market.js": {
       "maxDuration": 20
+    },
+    "api/prime-news.js": {
+      "maxDuration": 30
+    },
+    "api/prime-media.js": {
+      "maxDuration": 30
     }
   }
 }

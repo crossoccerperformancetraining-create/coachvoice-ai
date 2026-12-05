@@ -1,0 +1,192 @@
+[
+  {
+    "id": "ecus",
+    "label": "ECUS",
+    "query": "\"ECUS\" OR \"Esporte Clube União Suzano\""
+  },
+  {
+    "id": "a4",
+    "label": "Paulista A4",
+    "query": "\"Paulista A4\" OR \"Série A4\""
+  },
+  {
+    "id": "grupo2",
+    "label": "Adversários do grupo 2",
+    "query": "\"Colorado Caieiras\" OR \"Desportivo Brasil\" OR \"Independente de Limeira\" OR \"Jabaquara\" OR \"Jacareí\" OR \"São Caetano\" OR \"União Suzano\""
+  },
+  {
+    "id": "a3",
+    "label": "Paulista A3",
+    "query": "\"Paulista A3\""
+  },
+  {
+    "id": "a2",
+    "label": "Paulista A2",
+    "query": "\"Paulista A2\""
+  },
+  {
+    "id": "a1",
+    "label": "Paulistão A1",
+    "query": "Paulistão OR \"Paulista A1\""
+  },
+  {
+    "id": "bezinha",
+    "label": "Paulista Segunda Divisão",
+    "query": "\"Paulista Segunda Divisão\" OR \"Bezinha\""
+  },
+  {
+    "id": "alagoas",
+    "label": "Futebol alagoano",
+    "query": "\"Campeonato Alagoano\" OR CSA OR CRB OR ASA"
+  },
+  {
+    "id": "nordeste",
+    "label": "Futebol nordestino",
+    "query": "\"Copa do Nordeste\" OR \"futebol nordestino\""
+  },
+  {
+    "id": "estaduais",
+    "label": "Campeonatos estaduais",
+    "query": "\"campeonatos estaduais\" futebol"
+  },
+  {
+    "id": "seriea",
+    "label": "Brasileirão Série A",
+    "query": "\"Brasileirão Série A\" OR \"Campeonato Brasileiro Série A\""
+  },
+  {
+    "id": "serieb",
+    "label": "Brasileirão Série B",
+    "query": "\"Brasileirão Série B\" OR \"Campeonato Brasileiro Série B\""
+  },
+  {
+    "id": "seriec",
+    "label": "Brasileirão Série C",
+    "query": "\"Brasileirão Série C\""
+  },
+  {
+    "id": "seried",
+    "label": "Brasileirão Série D",
+    "query": "\"Brasileirão Série D\""
+  },
+  {
+    "id": "copabrasil",
+    "label": "Copa do Brasil",
+    "query": "\"Copa do Brasil\""
+  },
+  {
+    "id": "liberta",
+    "label": "Libertadores",
+    "query": "Libertadores"
+  },
+  {
+    "id": "sula",
+    "label": "Sul-Americana",
+    "query": "\"Copa Sul-Americana\""
+  },
+  {
+    "id": "selecao",
+    "label": "Seleções e Copa do Mundo",
+    "query": "\"Seleção Brasileira\" OR \"Copa do Mundo\""
+  },
+  {
+    "id": "europa",
+    "label": "Futebol europeu",
+    "query": "\"Champions League\" OR \"Premier League\" OR \"La Liga\" OR Bundesliga OR \"Serie A italiana\""
+  },
+  {
+    "id": "america",
+    "label": "Futebol sul-americano",
+    "query": "\"futebol sul-americano\" OR \"Campeonato Argentino\""
+  },
+  {
+    "id": "mundo",
+    "label": "Futebol internacional",
+    "query": "\"futebol internacional\""
+  },
+  {
+    "id": "mercado",
+    "label": "Mercado de atletas",
+    "query": "contratação OR reforços OR transferência OR renovação OR dispensa"
+  },
+  {
+    "id": "tecnicos",
+    "label": "Mercado de treinadores",
+    "query": "\"novo treinador\" OR \"novo técnico\" OR \"treinador contratado\" OR \"demissão do técnico\""
+  },
+  {
+    "id": "staff",
+    "label": "Comissão técnica",
+    "query": "\"comissão técnica\" OR \"auxiliar técnico\" OR \"preparador físico\""
+  },
+  {
+    "id": "pretemporada",
+    "label": "Pré-temporada e amistosos",
+    "query": "pré-temporada OR amistoso OR reapresentação"
+  },
+  {
+    "id": "base",
+    "label": "Categorias de base",
+    "query": "\"categorias de base\" OR \"sub-20\" OR \"Copinha\""
+  },
+  {
+    "id": "feminino",
+    "label": "Futebol feminino",
+    "query": "\"futebol feminino\""
+  },
+  {
+    "id": "tatica",
+    "label": "Tática e análise de jogo",
+    "query": "\"análise tática\" OR \"modelo de jogo\" OR \"análise de desempenho\""
+  },
+  {
+    "id": "treino",
+    "label": "Metodologia de treinamento",
+    "query": "\"treinamento de futebol\" OR \"metodologia de treinamento\""
+  },
+  {
+    "id": "performance",
+    "label": "Ciência e performance",
+    "query": "\"performance esportiva\" OR \"ciência do esporte\" OR \"fisiologia do futebol\""
+  },
+  {
+    "id": "saude",
+    "label": "Lesões e recuperação",
+    "query": "\"lesão muscular\" OR \"recuperação de atletas\" OR \"medicina esportiva\""
+  },
+  {
+    "id": "scout",
+    "label": "Scouting e dados",
+    "query": "scouting OR \"dados no futebol\" OR \"análise de mercado\""
+  },
+  {
+    "id": "gestao",
+    "label": "Gestão e formação de treinadores",
+    "query": "\"gestão de futebol\" OR \"licença de treinador\" OR \"curso de treinadores\""
+  },
+  {
+    "id": "arbitragem",
+    "label": "Arbitragem e regras",
+    "query": "VAR OR arbitragem OR \"regras do futebol\""
+  },
+  {
+    "id": "infra",
+    "label": "Infraestrutura e estádios",
+    "query": "estádio OR \"centro de treinamento\""
+  },
+  {
+    "id": "negocios",
+    "label": "Negócios e finanças do futebol",
+    "query": "SAF OR \"finanças do futebol\" OR \"patrocínio no futebol\""
+  },
+  {
+    "id": "entrevistas",
+    "label": "Entrevistas e coletivas",
+    "query": "\"coletiva de imprensa\" OR \"entrevista do treinador\""
+  },
+  {
+    "id": "brasil",
+    "label": "Futebol brasileiro",
+    "query": "\"futebol brasileiro\" OR Brasileirão"
+  }
+]

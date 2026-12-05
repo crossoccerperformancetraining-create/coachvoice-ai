@@ -255,7 +255,7 @@ window.study56Podcast=async function(){
     :result.script;
   if(!script)return;
   const box=document.getElementById('study59PodcastBox'),player=document.getElementById('study59PodcastAudio');box.hidden=false;document.getElementById('study59PodcastText').textContent=script;
-  try{podcastResolve?.();podcastGeneration++;if(window.cvUnifiedRead){await window.cvUnifiedRead(script,{container:box,player,language:'pt-BR'});}else{await window.mentor531PlayAudio(script.slice(0,3000),{player,box,language:'pt-BR',onStatus:t=>document.getElementById('study59PodcastStatus').textContent=t,onBlocked:()=>document.getElementById('study59PodcastStatus').textContent='Áudio pronto. Toque em reproduzir.'});}}
+  try{podcastResolve?.();podcastGeneration++;if(window.cvUnifiedRead){await window.cvUnifiedRead(script,{container:box,player,language:'pt-BR',profile:'reading'});}else{await window.mentor531PlayAudio(script.slice(0,3000),{player,box,language:'pt-BR',onStatus:t=>document.getElementById('study59PodcastStatus').textContent=t,onBlocked:()=>document.getElementById('study59PodcastStatus').textContent='Áudio pronto. Toque em reproduzir.'});}}
   catch{document.getElementById('study59PodcastStatus').textContent='Serviço de voz indisponível. O roteiro está disponível abaixo.';}
 
 };
