@@ -7,4 +7,5 @@ assert.equal(ctx.test56.payload().conversationMode,'questions');assert.match(ctx
 ctx.coach56PauseSpeech();assert.equal(audio.paused,true);assert.equal(s.voicePaused,true);assert.equal(audio.currentTime,12);ctx.coach56PauseSpeech();assert.equal(audio.paused,false);assert.equal(audio.currentTime,12,'pause resumes at the same point');
 ctx.coach56SetSpeed(1.25);assert.equal(audio.playbackRate,1.25);assert.equal(JSON.parse(values.get('coachvoice-conversation-v54')).speed,1.25);assert.equal(JSON.parse(values.get('coachvoice-v52-settings')).voiceRate,1.25);
 ctx.coach56StopSpeech();assert.equal(resolveCount,1,'stopping releases the pending voice promise');assert.equal(stops,1);assert.equal(s.phase,'idle');assert.equal(s.pendingSpeech,null);
+s.options.competitionContext={competition:'Paulista A4',season:2027};assert.equal(ctx.test56.payload().competitionContext.season,2027);s.options.competitionContext=null;assert.equal(ctx.test56.payload().competitionContext,null);
 console.log('PASS: dialogue mode reaches API payload, pause/resume keeps playback position, speed migrates to native and generated audio, stop releases pending playback.');

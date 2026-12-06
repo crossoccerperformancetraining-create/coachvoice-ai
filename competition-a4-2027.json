@@ -1,0 +1,143 @@
+{
+  "updatedAt": "2026-10-14T19:00:00Z",
+  "state": "SP",
+  "competition": "Paulista A4",
+  "season": 2027,
+  "source": "https://futebolpaulista.com.br/Noticias/Detalhe.aspx?Noticia=33388",
+  "sourceDate": "2026-10-06",
+  "summary": "A edição anunciada tem 16 participantes em dois grupos regionalizados. A primeira fase prevê ida e volta dentro de cada grupo. Avançam quatro por grupo; os últimos de cada chave são rebaixados. Consulte os documentos oficiais antes de decisões de inscrição ou escalação.",
+  "dates": [
+    {
+      "label": "Início anunciado",
+      "date": "2027-02-14"
+    },
+    {
+      "label": "Final prevista",
+      "date": "2027-05-23"
+    }
+  ],
+  "clubs": [
+    {
+      "name": "América",
+      "group": "1",
+      "source": "https://futebolpaulista.com.br/Noticias/Detalhe.aspx?Noticia=33388",
+      "sourceDate": "2026-10-06",
+      "season": 2027
+    },
+    {
+      "name": "Barretos",
+      "group": "1",
+      "source": "https://futebolpaulista.com.br/Noticias/Detalhe.aspx?Noticia=33388",
+      "sourceDate": "2026-10-06",
+      "season": 2027
+    },
+    {
+      "name": "Comercial",
+      "group": "1",
+      "source": "https://futebolpaulista.com.br/Noticias/Detalhe.aspx?Noticia=33388",
+      "sourceDate": "2026-10-06",
+      "season": 2027
+    },
+    {
+      "name": "Grêmio São-Carlense",
+      "group": "1",
+      "source": "https://futebolpaulista.com.br/Noticias/Detalhe.aspx?Noticia=33388",
+      "sourceDate": "2026-10-06",
+      "season": 2027
+    },
+    {
+      "name": "Lemense",
+      "group": "1",
+      "source": "https://futebolpaulista.com.br/Noticias/Detalhe.aspx?Noticia=33388",
+      "sourceDate": "2026-10-06",
+      "season": 2027
+    },
+    {
+      "name": "Tanabi",
+      "group": "1",
+      "source": "https://futebolpaulista.com.br/Noticias/Detalhe.aspx?Noticia=33388",
+      "sourceDate": "2026-10-06",
+      "season": 2027
+    },
+    {
+      "name": "Taquaritinga",
+      "group": "1",
+      "source": "https://futebolpaulista.com.br/Noticias/Detalhe.aspx?Noticia=33388",
+      "sourceDate": "2026-10-06",
+      "season": 2027
+    },
+    {
+      "name": "Vocem",
+      "group": "1",
+      "source": "https://futebolpaulista.com.br/Noticias/Detalhe.aspx?Noticia=33388",
+      "sourceDate": "2026-10-06",
+      "season": 2027
+    },
+    {
+      "name": "Colorado Caieiras",
+      "group": "2",
+      "source": "https://futebolpaulista.com.br/Noticias/Detalhe.aspx?Noticia=33388",
+      "sourceDate": "2026-10-06",
+      "season": 2027
+    },
+    {
+      "name": "Desportivo Brasil",
+      "group": "2",
+      "source": "https://futebolpaulista.com.br/Noticias/Detalhe.aspx?Noticia=33388",
+      "sourceDate": "2026-10-06",
+      "season": 2027
+    },
+    {
+      "name": "Ecus",
+      "group": "2",
+      "source": "https://futebolpaulista.com.br/Noticias/Detalhe.aspx?Noticia=33388",
+      "sourceDate": "2026-10-06",
+      "season": 2027
+    },
+    {
+      "name": "Jabaquara",
+      "group": "2",
+      "source": "https://futebolpaulista.com.br/Noticias/Detalhe.aspx?Noticia=33388",
+      "sourceDate": "2026-10-06",
+      "season": 2027
+    },
+    {
+      "name": "Jacareí",
+      "group": "2",
+      "source": "https://futebolpaulista.com.br/Noticias/Detalhe.aspx?Noticia=33388",
+      "sourceDate": "2026-10-06",
+      "season": 2027
+    },
+    {
+      "name": "Independente",
+      "group": "2",
+      "source": "https://futebolpaulista.com.br/Noticias/Detalhe.aspx?Noticia=33388",
+      "sourceDate": "2026-10-06",
+      "season": 2027
+    },
+    {
+      "name": "São Caetano",
+      "group": "2",
+      "source": "https://futebolpaulista.com.br/Noticias/Detalhe.aspx?Noticia=33388",
+      "sourceDate": "2026-10-06",
+      "season": 2027
+    },
+    {
+      "name": "União Suzano",
+      "group": "2",
+      "source": "https://futebolpaulista.com.br/Noticias/Detalhe.aspx?Noticia=33388",
+      "sourceDate": "2026-10-06",
+      "season": 2027
+    }
+  ],
+  "news": [
+    {
+      "title": "FPF apresenta formato e grupos da A4 de 2027",
+      "url": "https://futebolpaulista.com.br/Noticias/Detalhe.aspx?Noticia=33388",
+      "publisher": "Federação Paulista de Futebol",
+      "publishedAt": "2026-10-06T17:20:00-03:00",
+      "summary": "A organização anunciou grupos regionalizados e o calendário previsto.",
+      "seed": true
+    }
+  ]
+}

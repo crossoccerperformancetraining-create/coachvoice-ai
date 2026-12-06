@@ -1,0 +1,30 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+(async()=>{
+const root=__dirname+'/../';
+const source=fs.readFileSync(root+'staged-response-v5115.js','utf8');
+const context={window:{},document:{},console};vm.runInNewContext(source,context);
+const chunks=context.window.coach5115Stages.partition(['A','B','C','D','E','F'],3);
+assert.equal(chunks.length,3);assert.deepEqual(Array.from(chunks.flat()),['A','B','C','D','E','F']);
+assert.equal(context.window.coach5115Stages.partition(['único'],3).length,1);
+const growth=fs.readFileSync(root+'growth-v55.js','utf8');
+const study=fs.readFileSync(root+'study-v56.js','utf8');
+assert.match(growth,/coach5115Stages\?\.growth\(\)/);
+assert.match(study,/coach5115Stages\?\.study\(\)/);
+assert.match(growth,/__localExample:true/);
+assert.match(growth,/if\(!result\?\.__error&&isCompleteDev\(result\)\)/);
+assert.match(study,/Limite temporário do Gemini/);
+const html=fs.readFileSync(root+'index.html','utf8'),sw=fs.readFileSync(root+'sw.js','utf8');
+for(const file of ['staged-response-v5115.js','staged-response-v5115.css']){assert.ok(html.includes(file),file);assert.ok(sw.includes(file),file)}
+const api=fs.readFileSync(root+'api/coach-ai.js','utf8');
+const handler=(await import('data:text/javascript;base64,'+Buffer.from(api).toString('base64'))).default;
+process.env.GEMINI_API_KEY='test-only';
+const response=()=>({statusCode:0,setHeader(){},end(text){this.body=JSON.parse(text);}});
+let calls=0;global.fetch=async()=>{calls++;return{ok:false,status:429,json:async()=>({error:{status:'RESOURCE_EXHAUSTED',message:'Quota exceeded'}})}};
+let r=response();await handler({method:'POST',body:{mode:'growth-devotional',payload:{}}},r);
+assert.equal(r.statusCode,429);assert.equal(calls,1,'não faz múltiplas chamadas quando atingiu quota');
+assert.match(r.body.error,/Limite temporário/);
+global.fetch=async(url,opts)=>{const body=JSON.parse(opts.body);assert.equal(body.generationConfig.maxOutputTokens,6144);return {ok:true,status:200,json:async()=>({candidates:[{finishReason:'MAX_TOKENS',content:{parts:[{text:'{"reflection":"cortada"'}]}}]})}};
+r=response();await handler({method:'POST',body:{mode:'growth-devotional',payload:{}}},r);
+assert.equal(r.statusCode,502);assert.equal(r.body.code,'output_truncated');
+console.log('PASS: 3 etapas, arquivos integrados, quota 429 sem repetição, resposta truncada identificada.');
+})().catch(e=>{console.error(e);process.exitCode=1});
