@@ -1,5 +1,5 @@
 /* RC3: fixed allowlisted public channel feeds; no video download or transcription. */
-import channels from '../data/prime-media-channels.json' with { type: 'json' };
+import channels from '../prime-media-channels.json' with { type: 'json' };
 const TTL=300000,cache=new Map(),pending=new Map();
 const tag=(s,k)=>s.match(new RegExp('<'+k+'(?:\\s[^>]*)?>([\\s\\S]*?)</'+k+'>','i'))?.[1]||'';
 const clean=s=>String(s||'').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,'$1').replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&apos;|&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/\s+/g,' ').trim();
