@@ -18,3 +18,6 @@ Central Podcast & Coaching TV: consulte [LEIA-PRIME-RC3.md](LEIA-PRIME-RC3.md).
 
 ## PRIME V6.0 — Premium Experience (preview)
 Consulte [LEIA-PRIME-V6.md](LEIA-PRIME-V6.md). Nova central premium, seis entradas de API e verificação do feed a cada 3 segundos. Implantação real ainda pendente.
+
+## PRIME V6.1.0
+Consulte [LEIA-PRIME-V6.1.md](LEIA-PRIME-V6.1.md).

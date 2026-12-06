@@ -314,6 +314,14 @@
     {
       "src": "voice-unlock.wav",
       "use": "@vercel/static"
+    },
+    {
+      "src": "prime-daily-v610.js",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "prime-daily-v610.css",
+      "use": "@vercel/static"
     }
   ],
   "routes": [
