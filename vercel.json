@@ -1,455 +1,724 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "cleanUrls": true,
-  "trailingSlash": false,
-  "headers": [
+  "builds": [
     {
-      "source": "/sw.js",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-cache, no-store, must-revalidate"
-        }
-      ]
+      "src": "prime6-ai.mjs",
+      "use": "@vercel/node",
+      "config": {
+        "maxDuration": 60
+      }
     },
     {
-      "source": "/index.html",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-cache, no-store, must-revalidate"
-        }
-      ]
+      "src": "prime6-voice.mjs",
+      "use": "@vercel/node",
+      "config": {
+        "maxDuration": 60
+      }
     },
     {
-      "source": "/studio.js",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-cache, no-store, must-revalidate"
-        }
-      ]
+      "src": "prime6-speech.mjs",
+      "use": "@vercel/node",
+      "config": {
+        "maxDuration": 30
+      }
     },
     {
-      "source": "/studio.css",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-cache, no-store, must-revalidate"
-        }
-      ]
+      "src": "prime6-football.mjs",
+      "use": "@vercel/node",
+      "config": {
+        "maxDuration": 60
+      }
     },
     {
-      "source": "/studio-framing.js",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-cache, no-store, must-revalidate"
-        }
-      ]
+      "src": "prime6-media.mjs",
+      "use": "@vercel/node",
+      "config": {
+        "maxDuration": 30
+      }
     },
     {
-      "source": "/coachvoice-v33.js",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-cache, no-store, must-revalidate"
-        }
-      ]
+      "src": "prime6-vision.mjs",
+      "use": "@vercel/node",
+      "config": {
+        "maxDuration": 60
+      }
     },
     {
-      "source": "/coachday.css",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-cache, no-store, must-revalidate"
-        }
-      ]
+      "src": "audio-diagnostico-v5113.js",
+      "use": "@vercel/static"
     },
     {
-      "source": "/coachday-v40.js",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-cache, no-store, must-revalidate"
-        }
-      ]
+      "src": "audio-teste-v5113.wav",
+      "use": "@vercel/static"
     },
     {
-      "source": "/coachprep.css",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-cache, no-store, must-revalidate"
-        }
-      ]
+      "src": "central-v55.css",
+      "use": "@vercel/static"
     },
     {
-      "source": "/coachprep-v42.js",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-cache, no-store, must-revalidate"
-        }
-      ]
+      "src": "central-v55.js",
+      "use": "@vercel/static"
     },
     {
-      "source": "/mentor-v52.css",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-cache, no-store, must-revalidate"
-        }
-      ]
+      "src": "coach-dialogue-stages-v5116.css",
+      "use": "@vercel/static"
     },
     {
-      "source": "/mentor-v52.js",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-cache, no-store, must-revalidate"
-        }
-      ]
+      "src": "coach-dialogue-stages-v5116.js",
+      "use": "@vercel/static"
     },
     {
-      "source": "/dashboard-v51.css",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-cache, no-store, must-revalidate"
-        }
-      ]
+      "src": "coachday-v40.js",
+      "use": "@vercel/static"
     },
     {
-      "source": "/dashboard-v51.js",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-cache, no-store, must-revalidate"
-        }
-      ]
+      "src": "coachday.css",
+      "use": "@vercel/static"
     },
     {
-      "source": "/languages-v50.css",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-cache, no-store, must-revalidate"
-        }
-      ]
+      "src": "coachprep-v42.js",
+      "use": "@vercel/static"
     },
     {
-      "source": "/languages-v50.js",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-cache, no-store, must-revalidate"
-        }
-      ]
+      "src": "coachprep.css",
+      "use": "@vercel/static"
     },
     {
-      "source": "/today-v52.js",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-cache, no-store, must-revalidate"
-        }
-      ]
+      "src": "coachvoice-v33.js",
+      "use": "@vercel/static"
     },
     {
-      "source": "/ui-v52.css",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-cache, no-store, must-revalidate"
-        }
-      ]
+      "src": "competition-a4-2027.json",
+      "use": "@vercel/static"
     },
     {
-      "source": "/mobile-v522.js",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
+      "src": "competitions-v58.css",
+      "use": "@vercel/static"
     },
     {
-      "source": "/mobile-v522.css",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
+      "src": "competitions-v58.js",
+      "use": "@vercel/static"
     },
     {
-      "source": "/pro-v53.css",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
+      "src": "conversation-merge-v56.css",
+      "use": "@vercel/static"
     },
     {
-      "source": "/pro-v53.js",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
+      "src": "conversation-merge-v56.js",
+      "use": "@vercel/static"
     },
     {
-      "source": "/session-v54.js",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
+      "src": "dashboard-mentor-v513.css",
+      "use": "@vercel/static"
     },
     {
-      "source": "/session-v54.css",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
+      "src": "dashboard-mentor-v513.js",
+      "use": "@vercel/static"
     },
     {
-      "source": "/central-v55.js",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
+      "src": "dashboard-v51.css",
+      "use": "@vercel/static"
     },
     {
-      "source": "/central-v55.css",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
+      "src": "dashboard-v51.js",
+      "use": "@vercel/static"
     },
     {
-      "source": "/conversation-merge-v56.js",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
+      "src": "growth-v55.css",
+      "use": "@vercel/static"
     },
     {
-      "source": "/conversation-merge-v56.css",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
+      "src": "growth-v55.js",
+      "use": "@vercel/static"
     },
     {
-      "source": "/competitions-v58.js",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
+      "src": "icon-192.png",
+      "use": "@vercel/static"
     },
     {
-      "source": "/competitions-v58.css",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
+      "src": "icon-512.png",
+      "use": "@vercel/static"
     },
     {
-      "source": "/data/competition-a4-2027.json",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
+      "src": "index.html",
+      "use": "@vercel/static"
     },
     {
-      "source": "/study-v56.js",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
+      "src": "languages-v50.css",
+      "use": "@vercel/static"
     },
     {
-      "source": "/study-v56.css",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
+      "src": "languages-v50.js",
+      "use": "@vercel/static"
     },
     {
-      "source": "/study-library-v56.js",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
+      "src": "manifest.webmanifest",
+      "use": "@vercel/static"
     },
     {
-      "source": "/study-library-v56.json",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
+      "src": "market-v511.css",
+      "use": "@vercel/static"
     },
     {
-      "source": "/growth-v55.js",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
+      "src": "market-v511.js",
+      "use": "@vercel/static"
     },
     {
-      "source": "/growth-v55.css",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
+      "src": "mentor-audio-v531.js",
+      "use": "@vercel/static"
     },
     {
-      "source": "/study-library-private-v510.js",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
+      "src": "mentor-v52.css",
+      "use": "@vercel/static"
     },
     {
-      "source": "/market-v511.js",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
+      "src": "mentor-v52.js",
+      "use": "@vercel/static"
     },
     {
-      "source": "/market-v511.css",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
+      "src": "mobile-v522.css",
+      "use": "@vercel/static"
     },
     {
-      "source": "/voice-test-v511.js",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
+      "src": "mobile-v522.js",
+      "use": "@vercel/static"
     },
     {
-      "source": "/prime-news-v516.js",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
+      "src": "news-nav-v5111.css",
+      "use": "@vercel/static"
     },
     {
-      "source": "/prime-news-v516.css",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
+      "src": "prime-context-v515.js",
+      "use": "@vercel/static"
     },
     {
-      "source": "/prime-news-topics.js",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
+      "src": "prime-media-channels.json",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "prime-media-v517.css",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "prime-media-v517.js",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "prime-news-topics.js",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "prime-news-topics.json",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "prime-news-v516.css",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "prime-news-v516.js",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "prime-ui-v600.css",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "prime-ui-v600.js",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "pro-v53.css",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "pro-v53.js",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "reader-unified-v512.css",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "reader-unified-v512.js",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "session-v54.css",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "session-v54.js",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "stable-speech-v5112.js",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "staged-response-v5115.css",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "staged-response-v5115.js",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "studio-framing.js",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "studio.css",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "studio.js",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "study-library-private-v510.js",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "study-library-v56.js",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "study-library-v56.json",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "study-v56.css",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "study-v56.js",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "sw.js",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "today-v52.js",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "ui-v52.css",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "voice-test-v511.js",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "voice-unlock.wav",
+      "use": "@vercel/static"
     }
   ],
-  "functions": {
-    "api/mentor.js": {
-      "maxDuration": 30
-    },
-    "api/english-coach.js": {
-      "maxDuration": 30
-    },
-    "api/coach-ai.js": {
-      "maxDuration": 60
-    },
-    "api/transcribe.js": {
-      "maxDuration": 30
-    },
-    "api/tts.js": {
-      "maxDuration": 60
-    },
-    "api/mentor-voice.js": {
-      "maxDuration": 60
-    },
-    "api/session-vision.js": {
-      "maxDuration": 60
-    },
-    "api/competition-research.js": {
-      "maxDuration": 60
-    },
-    "api/competition-news.js": {
-      "maxDuration": 30
-    },
-    "api/market.js": {
-      "maxDuration": 20
-    },
-    "api/prime-news.js": {
-      "maxDuration": 30
-    },
-    "api/prime-media.js": {
-      "maxDuration": 30
-    }
-  },
-  "rewrites": [
+  "routes": [
     {
-      "source": "/data/competition-a4-2027.json",
-      "destination": "/competition-a4-2027.json"
+      "src": "^/sw\\.js$",
+      "headers": {
+        "Cache-Control": "no-cache, no-store, must-revalidate"
+      },
+      "continue": true
     },
     {
-      "source": "/data/prime-media-channels.json",
-      "destination": "/prime-media-channels.json"
+      "src": "^/index\\.html$",
+      "headers": {
+        "Cache-Control": "no-cache, no-store, must-revalidate"
+      },
+      "continue": true
     },
     {
-      "source": "/data/prime-news-topics.json",
-      "destination": "/prime-news-topics.json"
+      "src": "^/studio\\.js$",
+      "headers": {
+        "Cache-Control": "no-cache, no-store, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/studio\\.css$",
+      "headers": {
+        "Cache-Control": "no-cache, no-store, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/studio\\-framing\\.js$",
+      "headers": {
+        "Cache-Control": "no-cache, no-store, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/coachvoice\\-v33\\.js$",
+      "headers": {
+        "Cache-Control": "no-cache, no-store, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/coachday\\.css$",
+      "headers": {
+        "Cache-Control": "no-cache, no-store, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/coachday\\-v40\\.js$",
+      "headers": {
+        "Cache-Control": "no-cache, no-store, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/coachprep\\.css$",
+      "headers": {
+        "Cache-Control": "no-cache, no-store, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/coachprep\\-v42\\.js$",
+      "headers": {
+        "Cache-Control": "no-cache, no-store, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/mentor\\-v52\\.css$",
+      "headers": {
+        "Cache-Control": "no-cache, no-store, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/mentor\\-v52\\.js$",
+      "headers": {
+        "Cache-Control": "no-cache, no-store, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/dashboard\\-v51\\.css$",
+      "headers": {
+        "Cache-Control": "no-cache, no-store, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/dashboard\\-v51\\.js$",
+      "headers": {
+        "Cache-Control": "no-cache, no-store, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/languages\\-v50\\.css$",
+      "headers": {
+        "Cache-Control": "no-cache, no-store, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/languages\\-v50\\.js$",
+      "headers": {
+        "Cache-Control": "no-cache, no-store, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/today\\-v52\\.js$",
+      "headers": {
+        "Cache-Control": "no-cache, no-store, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/ui\\-v52\\.css$",
+      "headers": {
+        "Cache-Control": "no-cache, no-store, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/mobile\\-v522\\.js$",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/mobile\\-v522\\.css$",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/pro\\-v53\\.css$",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/pro\\-v53\\.js$",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/session\\-v54\\.js$",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/session\\-v54\\.css$",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/central\\-v55\\.js$",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/central\\-v55\\.css$",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/conversation\\-merge\\-v56\\.js$",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/conversation\\-merge\\-v56\\.css$",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/competitions\\-v58\\.js$",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/competitions\\-v58\\.css$",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/data/competition\\-a4\\-2027\\.json$",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/study\\-v56\\.js$",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/study\\-v56\\.css$",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/study\\-library\\-v56\\.js$",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/study\\-library\\-v56\\.json$",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/growth\\-v55\\.js$",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/growth\\-v55\\.css$",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/study\\-library\\-private\\-v510\\.js$",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/market\\-v511\\.js$",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/market\\-v511\\.css$",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/voice\\-test\\-v511\\.js$",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/prime\\-news\\-v516\\.js$",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/prime\\-news\\-v516\\.css$",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/prime\\-news\\-topics\\.js$",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/prime\\-ui\\-v600\\.js$",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/prime\\-ui\\-v600\\.css$",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/prime\\-media\\-v517\\.js$",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/prime\\-media\\-v517\\.css$",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/api/coach\\-ai(?:/)?$",
+      "dest": "/prime6-ai.mjs?cv6route=coach-ai"
+    },
+    {
+      "src": "^/api/mentor(?:/)?$",
+      "dest": "/prime6-ai.mjs?cv6route=mentor"
+    },
+    {
+      "src": "^/api/english\\-coach(?:/)?$",
+      "dest": "/prime6-ai.mjs?cv6route=english-coach"
+    },
+    {
+      "src": "^/api/mentor\\-voice(?:/)?$",
+      "dest": "/prime6-voice.mjs?cv6route=mentor-voice"
+    },
+    {
+      "src": "^/api/tts(?:/)?$",
+      "dest": "/prime6-voice.mjs?cv6route=tts"
+    },
+    {
+      "src": "^/api/transcribe(?:/)?$",
+      "dest": "/prime6-speech.mjs?cv6route=transcribe"
+    },
+    {
+      "src": "^/api/prime\\-news(?:/)?$",
+      "dest": "/prime6-football.mjs?cv6route=prime-news"
+    },
+    {
+      "src": "^/api/competition\\-news(?:/)?$",
+      "dest": "/prime6-football.mjs?cv6route=competition-news"
+    },
+    {
+      "src": "^/api/competition\\-research(?:/)?$",
+      "dest": "/prime6-football.mjs?cv6route=competition-research"
+    },
+    {
+      "src": "^/api/market(?:/)?$",
+      "dest": "/prime6-football.mjs?cv6route=market"
+    },
+    {
+      "src": "^/api/prime\\-media(?:/)?$",
+      "dest": "/prime6-media.mjs?cv6route=prime-media"
+    },
+    {
+      "src": "^/api/session\\-vision(?:/)?$",
+      "dest": "/prime6-vision.mjs?cv6route=session-vision"
+    },
+    {
+      "src": "^/data/competition\\-a4\\-2027\\.json$",
+      "dest": "/competition-a4-2027.json"
+    },
+    {
+      "src": "^/data/prime\\-media\\-channels\\.json$",
+      "dest": "/prime-media-channels.json"
+    },
+    {
+      "src": "^/data/prime\\-news\\-topics\\.json$",
+      "dest": "/prime-news-topics.json"
+    },
+    {
+      "src": "^/$",
+      "dest": "/index.html"
+    },
+    {
+      "handle": "filesystem"
     }
   ]
 }
