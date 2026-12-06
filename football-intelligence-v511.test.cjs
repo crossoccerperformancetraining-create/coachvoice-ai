@@ -35,7 +35,7 @@ test('estúdio v5.10 está preservado e nova central v5.11 está conectada',()=>
  assert.ok(scripts.includes('coach54OpenSession'));assert.ok(scripts.includes('renderFavorites'));assert.ok(scripts.includes('boletim'));
  const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);assert.equal(ids.length,new Set(ids).size);
  assert.ok(!html.includes('Study_Coach_Biblioteca_Privada_Importar.json'));
- assert.match(source('sw.js'),/coachvoice-v5\.(?:11\.[1-7]|13\.0|14\.[01]|15\.0|16\.0|17\.0)-/);
+ assert.match(source('sw.js'),/coachvoice-v5\.(?:11\.[1-7]|13\.0|14\.[01]|15\.0|16\.0|17\.[01])-/);
  const v=JSON.parse(source('vercel.json'));assert.equal(v.functions['api/market.js'].maxDuration,20);
 });
 test('cache de voz depende do perfil e o cancelamento interrompe o áudio',async()=>{

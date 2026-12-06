@@ -1,4 +1,2 @@
-COACHVOICE AI V5.14.1 — ALÉM DOS 90 MINUTOS
-Leia LEIA-V5.14.1-DEVOCIONAL.md.
-Para uma instalação V5.14.0 existente, prefira o ZIP incremental.
-Não limpe os dados do navegador. Mantenha as variáveis privadas na Vercel.
+COACHVOICE PRIME RC3.1 — V5.17.1
+Leia LEIA-PRIME-RC3.1.md. Preserve a estrutura de pastas e não limpe os dados do navegador.

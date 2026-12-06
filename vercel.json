@@ -437,5 +437,19 @@
     "api/prime-media.js": {
       "maxDuration": 30
     }
-  }
+  },
+  "rewrites": [
+    {
+      "source": "/data/competition-a4-2027.json",
+      "destination": "/competition-a4-2027.json"
+    },
+    {
+      "source": "/data/prime-media-channels.json",
+      "destination": "/prime-media-channels.json"
+    },
+    {
+      "source": "/data/prime-news-topics.json",
+      "destination": "/prime-news-topics.json"
+    }
+  ]
 }

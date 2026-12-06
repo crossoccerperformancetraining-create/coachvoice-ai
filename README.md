@@ -1,3 +1,7 @@
+# CoachVoice PRIME — V5.17.1 RC3.1
+
+Consulte [LEIA-PRIME-RC3.1.md](LEIA-PRIME-RC3.1.md) para correção de publicação e homologação.
+
 # CoachVoice PRIME — V5.15.0 RC1
 
 Consulte `LEIA-PRIME-RC1.md` para alterações, instalação e homologação.
