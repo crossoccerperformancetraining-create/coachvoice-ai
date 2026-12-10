@@ -1,7 +1,19 @@
 export const config = { api: { bodyParser: false } };
 
 const MAX_AUDIO_BYTES = 10 * 1024 * 1024;
-const ROUTE_VERSION = '5.1.1-generate-content';
+const ROUTE_VERSION = '6.1.1-transcription-resilience';
+const REQUEST_BUDGET_MS = 25000;
+const ATTEMPT_BUDGET_MS = 18000;
+
+// Gemini can provide RetryInfo or Retry-After. Do not retry a busy model
+// merely by changing the authentication method.
+function retrySeconds(response, data) {
+  const value = response.headers?.get?.('retry-after');
+  const headerSeconds = value && (/^\d+(?:\.\d+)?$/.test(value) ? Number(value) : (Date.parse(value)-Date.now())/1000);
+  const details = (Array.isArray(data?.error?.details) ? data.error.details : []).map(x => /^([\d.]+)s$/.exec(String(x?.retryDelay || ''))?.[1]);
+  const textSeconds = /retry in\s+([\d.]+)s/i.exec(String(data?.error?.message || ''))?.[1];
+  return Math.min(86400, Math.max(0, ...[headerSeconds, ...details, textSeconds].map(Number).filter(Number.isFinite).map(Math.ceil)));
+}
 
 function sendJson(res, status, payload) {
   res.statusCode = status;
@@ -65,7 +77,7 @@ function uniqueModels() {
   ].filter(Boolean))];
 }
 
-async function generateTranscript({ apiKey, model, mimeType, base64, language, authMode }) {
+async function generateTranscript({ apiKey, model, mimeType, base64, language, authMode, timeoutMs }) {
   const baseUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
   const url = authMode === 'query'
     ? `${baseUrl}?key=${encodeURIComponent(apiKey)}`
@@ -84,6 +96,7 @@ async function generateTranscript({ apiKey, model, mimeType, base64, language, a
   const response = await fetch(url, {
     method: 'POST',
     headers,
+    signal: AbortSignal.timeout(timeoutMs),
     body: JSON.stringify({
       contents: [{
         role: 'user',
@@ -144,16 +157,20 @@ export default async function handler(req, res) {
     const language = String(req.query?.lang || 'pt-BR');
     const base64 = audio.toString('base64');
 
+    const deadline = Date.now() + REQUEST_BUDGET_MS;
+    let sawQuota = false, sawBusy = false, cooldown = 0;
     let lastStatus = 502;
     let lastMessage = 'A transcrição Gemini não respondeu.';
 
-    // Primeiro usa ?key=, documentado para generateContent. Se houver problema,
-    // tenta também x-goog-api-key antes de mudar de modelo.
+    // Retry alternate authentication only for authentication failures.
+    // A busy or quota-limited model is not called twice in the same request.
     for (const model of models) {
       for (const authMode of ['query', 'header']) {
+        const remaining = deadline - Date.now();
+        if (remaining < 500) break;
         try {
           const { response, data, text } = await generateTranscript({
-            apiKey, model, mimeType, base64, language, authMode
+            apiKey, model, mimeType, base64, language, authMode, timeoutMs: Math.max(1, Math.min(ATTEMPT_BUDGET_MS, remaining))
           });
 
           if (response.ok && text) {
@@ -178,15 +195,29 @@ export default async function handler(req, res) {
             message: lastMessage
           });
 
-          // Erros de quota/limite não melhoram trocando apenas a forma de autenticação.
-          if (lastStatus === 429) break;
+          if (lastStatus === 429) sawQuota = true;
+          if (lastStatus === 503 || lastStatus === 502 || lastStatus === 504) sawBusy = true;
+          if ([429, 502, 503, 504].includes(lastStatus)) cooldown = Math.max(cooldown, retrySeconds(response, data));
+          if (![401, 403].includes(lastStatus)) break;
         } catch (error) {
           lastMessage = error?.message || 'Falha de rede ao chamar o Gemini.';
           console.error('Gemini transcription request error:', {
             model, authMode, mimeType, message: lastMessage
           });
+          sawBusy = true;
+          break;
         }
       }
+    }
+
+    if (sawQuota || sawBusy) {
+      const wait = cooldown || (sawQuota ? 60 : 20);
+      res.setHeader('Retry-After', String(wait));
+      return sendJson(res, sawQuota ? 429 : 503, {
+        error: 'Serviço de transcrição temporariamente ocupado. Aguarde antes de reenviar a gravação salva.',
+        retryAfterSeconds: wait,
+        routeVersion: ROUTE_VERSION
+      });
     }
 
     const clientStatus =
