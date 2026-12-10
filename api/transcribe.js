@@ -1,9 +1,33 @@
 export const config = { api: { bodyParser: false } };
 
 const MAX_AUDIO_BYTES = 10 * 1024 * 1024;
-const ROUTE_VERSION = '6.1.1-transcription-resilience';
+const ROUTE_VERSION = '6.1.2-dual-transcription';
 const REQUEST_BUDGET_MS = 25000;
 const ATTEMPT_BUDGET_MS = 18000;
+// Reserve part of the existing 30-second function window for the backup.
+const BACKUP_RESERVE_MS = 13000;
+const OPENAI_MODEL = 'gpt-transcribe';
+const OPENAI_EXT = Object.freeze({
+  'audio/m4a':'m4a', 'audio/mp4':'mp4', 'audio/webm':'webm',
+  'audio/wav':'wav', 'audio/mpeg':'mp3', 'audio/ogg':'ogg', 'audio/flac':'flac'
+});
+
+async function openAITranscript({key, audio, mimeType, language, timeoutMs}) {
+  const ext = OPENAI_EXT[mimeType];
+  if (!ext) return {status:415, text:'', wait:0};
+  const body = new FormData();
+  body.append('file', new Blob([audio], {type:mimeType}), `recording.${ext}`);
+  body.append('model', OPENAI_MODEL);
+  const lang = String(language).split(/[-_]/)[0].toLowerCase();
+  if (/^[a-z]{2}$/.test(lang)) body.append('languages[]', lang);
+  body.append('prompt', 'Conversa de treinador de futebol. Transcreva fielmente, preservando nomes próprios, termos táticos e mudanças de idioma. Não resuma nem acrescente palavras.');
+  const response = await fetch('https://api.openai.com/v1/audio/transcriptions', {
+    method:'POST', headers:{Authorization:`Bearer ${key}`}, body,
+    signal:AbortSignal.timeout(timeoutMs)
+  });
+  const data = await response.json().catch(()=>({}));
+  return {status:response.status, text:response.ok && typeof data.text==='string' ? data.text.trim() : '', wait:retrySeconds(response,data)};
+}
 
 // Gemini can provide RetryInfo or Retry-After. Do not retry a busy model
 // merely by changing the authentication method.
@@ -124,6 +148,7 @@ async function generateTranscript({ apiKey, model, mimeType, base64, language, a
 export default async function handler(req, res) {
   const apiKey = process.env.GEMINI_API_KEY;
   const models = uniqueModels();
+  const backupKey = process.env.OPENAI_API_KEY?.trim();
 
   if (req.method === 'GET') {
     return sendJson(res, 200, {
@@ -131,7 +156,9 @@ export default async function handler(req, res) {
       provider: 'gemini',
       routeVersion: ROUTE_VERSION,
       model: models[0],
-      fallbackModels: models.slice(1)
+      fallbackModels: models.slice(1),
+      backupConfigured: Boolean(backupKey),
+      backupModel: backupKey ? OPENAI_MODEL : null
     });
   }
 
@@ -158,6 +185,8 @@ export default async function handler(req, res) {
     const base64 = audio.toString('base64');
 
     const deadline = Date.now() + REQUEST_BUDGET_MS;
+    const backupAvailable = Boolean(backupKey && OPENAI_EXT[mimeType]);
+    const primaryDeadline = deadline - (backupAvailable ? BACKUP_RESERVE_MS : 0);
     let sawQuota = false, sawBusy = false, cooldown = 0;
     let lastStatus = 502;
     let lastMessage = 'A transcrição Gemini não respondeu.';
@@ -166,14 +195,14 @@ export default async function handler(req, res) {
     // A busy or quota-limited model is not called twice in the same request.
     for (const model of models) {
       for (const authMode of ['query', 'header']) {
-        const remaining = deadline - Date.now();
-        if (remaining < 500) break;
+        const remaining = primaryDeadline - Date.now();
+        if (remaining < 500) { sawBusy = true; break; }
         try {
           const { response, data, text } = await generateTranscript({
             apiKey, model, mimeType, base64, language, authMode, timeoutMs: Math.max(1, Math.min(ATTEMPT_BUDGET_MS, remaining))
           });
 
-          if (response.ok && text) {
+          if (response.ok && text && !data?.candidates?.some(c => c.finishReason === 'MAX_TOKENS')) {
             return sendJson(res, 200, {
               text,
               provider: 'gemini',
@@ -196,7 +225,7 @@ export default async function handler(req, res) {
           });
 
           if (lastStatus === 429) sawQuota = true;
-          if (lastStatus === 503 || lastStatus === 502 || lastStatus === 504) sawBusy = true;
+          if (lastStatus >= 500 || response.ok) sawBusy = true;
           if ([429, 502, 503, 504].includes(lastStatus)) cooldown = Math.max(cooldown, retrySeconds(response, data));
           if (![401, 403].includes(lastStatus)) break;
         } catch (error) {
@@ -210,6 +239,23 @@ export default async function handler(req, res) {
       }
     }
 
+    // Only temporary primary failures trigger the alternate provider; no
+    // audio, diary, API key or transcript is written to logs or storage here.
+    if (backupAvailable && (sawQuota || sawBusy) && deadline - Date.now() >= 500) {
+      try {
+        const alternative = await openAITranscript({key:backupKey, audio, mimeType, language,
+          timeoutMs:Math.max(1, deadline-Date.now())});
+        if (alternative.text) {
+          return sendJson(res, 200, {text:alternative.text, provider:'openai',
+            model:OPENAI_MODEL, routeVersion:ROUTE_VERSION});
+        }
+        if (alternative.status === 429) sawQuota = true;
+        cooldown = Math.max(cooldown, alternative.wait);
+        console.error('Backup transcription failed:', {status:alternative.status, model:OPENAI_MODEL});
+      } catch {
+        console.error('Backup transcription request failed:', {model:OPENAI_MODEL});
+      }
+    }
     if (sawQuota || sawBusy) {
       const wait = cooldown || (sawQuota ? 60 : 20);
       res.setHeader('Retry-After', String(wait));
