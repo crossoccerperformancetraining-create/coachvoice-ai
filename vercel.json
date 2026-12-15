@@ -322,6 +322,22 @@
     {
       "src": "prime-daily-v610.css",
       "use": "@vercel/static"
+    },
+    {
+      "src": "prime-knowledge-v620.js",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "prime-knowledge-v620.css",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "prime-personal-v630.js",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "prime-personal-v630.css",
+      "use": "@vercel/static"
     }
   ],
   "routes": [
@@ -656,6 +672,20 @@
     },
     {
       "src": "^/prime\\-media\\-v517\\.css$",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/prime\\-personal\\-v630\\.js$",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/prime\\-personal\\-v630\\.css$",
       "headers": {
         "Cache-Control": "public, max-age=0, must-revalidate"
       },
