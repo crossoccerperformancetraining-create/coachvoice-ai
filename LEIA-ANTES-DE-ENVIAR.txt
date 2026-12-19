@@ -1,2 +1,5 @@
-COACHVOICE PRIME RC3.1 — V5.17.1
-Leia LEIA-PRIME-RC3.1.md. Preserve a estrutura de pastas e não limpe os dados do navegador.
+COACHVOICE PRIME V6.4 — PACOTE COMPLETO
+Todos os arquivos da versão estão incluídos; não precisa de ZIP anterior.
+Extraia o ZIP e envie os arquivos e pastas à RAIZ do repositório. Não envie a pasta externa nem o ZIP fechado.
+Leia LEIA-PRIME-V6.4.txt para publicação, configuração e testes.
+Preserve o mesmo endereço e não limpe os dados do aplicativo.
