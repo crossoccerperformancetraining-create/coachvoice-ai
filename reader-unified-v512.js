@@ -17,14 +17,18 @@
  window.cvUnifiedReaderInternals={chunks,keyFor};
  window.cvUnifiedStop=()=>active?.stop();
  window.cvUnifiedRead=async function(text,options={}){
-   const full=clean(text),box=options.container||document.body,profile=options.profile||'reading';if(!full)return;
+   const segments=Array.isArray(options.segments)?options.segments.map(clean).filter(Boolean):null;
+   const full=segments?.length?segments.join(' '):clean(text),box=options.container||document.body,profile=options.profile||'reading';if(!full)return;
    if(active?.box===box&&active.full===full&&active.profile===profile&&active.controls.isConnected){active.play();return active;}
    active?.dispose();
-   const list=chunks(full),position=POS_KEY+':'+keyFor(full),positionV2=position+':v513';
+   const partSegments=[];const list=segments?.length?segments.flatMap((segment,i)=>chunks(segment).map(chunk=>{partSegments.push(i);return chunk;})):chunks(full);
+   const position=POS_KEY+':'+keyFor(full),positionV2=position+(segments?.length?':studio-v1':':v513');
+   const notifyPart=()=>{try{options.onPart?.(partSegments[index]??index,index,list.length);}catch{}};
    let lastFailure='',pausedInPlace=false,mediaStarted=false;let index=Math.max(0,Math.min(Number(get(positionV2,0))||0,list.length-1)),completed=false,playing=false,epoch=0,settle=null,blocked=false,selected=get(MODE_KEY,'gemini');
    const player=options.player||new Audio();player.preload='auto';player.controls=true;
    const controls=document.createElement('div');controls.className='cv512-reader-controls';controls.innerHTML=`<div class="cv512-reader-buttons"><button type="button" data-action="play">▶ Ouvir</button><button type="button" data-action="prev">‹ Anterior</button><button type="button" data-action="next">Próxima ›</button><button type="button" data-action="stop">■ Pausar</button></div><label>Voz <select data-action="mode"><option value="gemini">Voz de IA · Gemini</option><option value="device">Voz do aparelho</option></select></label><progress max="${list.length}" value="${index}" aria-label="Progresso da leitura"></progress><p data-status role="status"></p>`;
    const select=controls.querySelector('select');select.value=selected;
+   let studioRate=1;if(segments?.length){const speed=document.createElement('label');speed.innerHTML='<span>Velocidade do jornal</span> <select aria-label="Velocidade do jornal"><option value="0.85">0,85×</option><option value="1">1×</option><option value="1.15">1,15×</option><option value="1.25">1,25×</option></select>';const speedSelect=speed.querySelector('select');studioRate=Number(get('cv512-studio-rate','1'))||1;if(![.85,1,1.15,1.25].includes(studioRate))studioRate=1;speedSelect.value=String(studioRate);speedSelect.onchange=()=>{studioRate=Number(speedSelect.value)||1;put('cv512-studio-rate',studioRate);player.playbackRate=studioRate;};controls.append(speed);player.playbackRate=studioRate;}
    if(!options.player){player.hidden=true;controls.append(player);}
    if(box===document.body)box.append(controls);else box.after(controls);
    const update=message=>{controls.querySelector('[data-status]').textContent=message||`Parte ${index+1} de ${list.length}`;controls.querySelector('progress').value=completed?list.length:index;controls.querySelector('[data-action="play"]').textContent=pausedInPlace?'▶ Retomar do ponto atual':playing&&!blocked?'▶ Em reprodução':completed?'↻ Ouvir novamente':blocked?'▶ Liberar áudio':'▶ Ouvir / retomar';};
@@ -33,13 +37,14 @@
    function pause(){if(selected==='gemini'&&playing&&mediaStarted&&!blocked){player.pause();pausedInPlace=true;persist();update(`Voz de IA pausada · parte ${index+1} de ${list.length}.`);return;}stop();}
    function dispose(){stop();controls.remove();if(active?.controls===controls)active=null;}
    async function part(turn){
+     notifyPart();
      if(selected==='device'){
-       if(window.coach5112Voice?.canSpeak?.())return window.coach5112Voice.speak(list[index],{lang:options.language||'pt-BR',onStatus:m=>{if(turn===epoch)update(m);}});
-       return new Promise(resolve=>{if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return resolve('error');settle=resolve;const u=new SpeechSynthesisUtterance(list[index]);u.lang=options.language||'pt-BR';u.rate=.92;u.onend=()=>resolve('completed');u.onerror=()=>resolve('error');window.speechSynthesis.speak(u);});
+       if(window.coach5112Voice?.canSpeak?.())return window.coach5112Voice.speak(list[index],{lang:options.language||'pt-BR',...(segments?.length?{rate:studioRate*.95}:{}),onStatus:m=>{if(turn===epoch)update(m);}});
+       return new Promise(resolve=>{if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return resolve('error');settle=resolve;const u=new SpeechSynthesisUtterance(list[index]);u.lang=options.language||'pt-BR';u.rate=.92*(segments?.length?studioRate:1);u.onend=()=>resolve('completed');u.onerror=()=>resolve('error');window.speechSynthesis.speak(u);});
      }
      if(!window.mentor531PlayAudio)return 'error';
      return new Promise(resolve=>{let done=false;const finish=result=>{if(done)return;done=true;resolve(result);};settle=finish;
-       window.mentor531PlayAudio(list[index],{player,box:controls,language:options.language||'pt-BR',profile,onStatus:m=>{if(turn===epoch)update(`Parte ${index+1}/${list.length} · ${m}`);},onStart:()=>{if(turn===epoch){blocked=false;pausedInPlace=false;mediaStarted=true;update();}},onEnded:()=>finish('completed'),onError:()=>finish('error'),onBlocked:()=>{if(turn===epoch){blocked=true;player.hidden=false;update('Safari bloqueou o início. Toque em Liberar áudio para continuar esta parte.');}}}).catch(e=>{if(turn===epoch)lastFailure=e?.message||'Voz de IA indisponível.';finish('error');});
+       window.mentor531PlayAudio(list[index],{player,box:controls,language:options.language||'pt-BR',profile,onStatus:m=>{if(turn===epoch)update(`Parte ${index+1}/${list.length} · ${m}`);},onStart:()=>{if(turn===epoch){blocked=false;pausedInPlace=false;mediaStarted=true;if(segments?.length)player.playbackRate=studioRate;update();}},onEnded:()=>finish('completed'),onError:()=>finish('error'),onBlocked:()=>{if(turn===epoch){blocked=true;player.hidden=false;update('Safari bloqueou o início. Toque em Liberar áudio para continuar esta parte.');}}}).catch(e=>{if(turn===epoch)lastFailure=e?.message||'Voz de IA indisponível.';finish('error');});
      });
    }
    async function play(){
@@ -54,8 +59,10 @@
    }
    controls.querySelector('[data-action="play"]').onclick=play;
    controls.querySelector('[data-action="stop"]').onclick=pause;
-   for(const [action,delta] of [['prev',-1],['next',1]])controls.querySelector(`[data-action="${action}"]`).onclick=()=>{stop();completed=false;index=Math.min(list.length-1,Math.max(0,index+delta));persist();update();};
+   for(const [action,delta] of [['prev',-1],['next',1]])controls.querySelector(`[data-action="${action}"]`).onclick=()=>{stop();completed=false;index=Math.min(list.length-1,Math.max(0,index+delta));persist();update();notifyPart();};
    select.onchange=()=>{stop();selected=select.value;put(MODE_KEY,selected);update('Voz alterada. Retome a leitura.');};
    active={box,full,profile,controls,stop,dispose,play,parts:list.length};update();if(options.autoplay!==false)play();return active;
  };
 })();
+
+

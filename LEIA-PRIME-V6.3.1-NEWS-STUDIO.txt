@@ -1,0 +1,25 @@
+COACHVOICE PRIME V6.3.1 — FOOTBALL NEWS STUDIO
+Atualização incremental para o repositório coachvoice-ai, branch main.
+Base verificada: df21eb079c460c860800e96ee56aaaff74527cf8 (V6.3 publicada).
+
+INSTALAÇÃO
+1. Descompacte este ZIP.
+2. No GitHub, abra o repositório coachvoice-ai, branch main.
+3. Add file > Upload files. Envie os arquivos descompactados diretamente na raiz (não envie o ZIP).
+4. Confirme o commit. Aguarde o deploy Ready na Vercel.
+5. Abra o CoachVoice, recarregue a página e acesse Café com Futebol. Não limpe dados do site nem desinstale o PWA.
+
+NOVIDADES
+- Edições automáticas pelo horário de Brasília: 06h Café da Manhã, 13h Giro Esportivo, 20h Resenha da Noite; Plantão manual.
+- Ordem de apresentação: manchetes, abertura falada, notícias com fontes e imagens disponíveis, comentário técnico opcional e encerramento.
+- Leitura contínua com indicação da notícia em exibição; modo rádio, voz existente, velocidade ajustável.
+- Cobertura de ECUS, A4, adversários, A1/A2/A3, Nordeste, Alagoas, mercado, pré-temporada, Brasil, exterior, tática e performance.
+- Notícias já incluídas em edições anteriores são omitidas das seguintes; dados sem atualização não são inventados.
+- Salvar no radar, conversar com Mentor, estudar, encaminhar ao estúdio de podcast e adicionar ao plano da Missão 4 de Janeiro.
+- Arquivo de edições e registros locais preservados. Nenhuma chave API nova, nenhum reset de dados, nenhuma alteração nas APIs.
+- O app escolhe a edição e consulta fontes enquanto aberto; não há disparo automático com o aplicativo fechado. A disponibilidade das imagens e do Escanteio SP depende das fontes e da integração existente. Não há vinheta musical separada: abertura e encerramento são narrados.
+
+VERIFICAÇÃO
+Seis testes automatizados específicos passaram. A lógica de áudio segmentado foi testada com mecanismo simulado; o teste visual em navegador real e a integração de voz no iPhone precisam ser validados após publicação. Não foi possível publicar diretamente pelo conector GitHub (403); a publicação atual permanece inalterada.
+Teste local opcional, na raiz: node --test news-studio-v631.test.cjs
+
