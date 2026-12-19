@@ -38,8 +38,9 @@ async function callMentorBackup({apiKey,input,systemInstruction,expectedShape,mo
     if(!matchesBackupShape(result,expectedShape))return {status:502,error:'A IA de reserva devolveu um formato incompatível. Sua fala está salva.'};
     if(Object.hasOwn(result,'spoken')&&!result.spoken.trim())return {status:502,error:'A IA de reserva não entregou texto. Sua fala está salva.'};
     if(mode==='session-dialogue'){
-      if(result.spokenLanguage!=='pt-BR')return {status:502,error:'Idioma inesperado na resposta de reserva. Sua fala está salva.'};
-      result.feedback='';result.model='';result.nextQuestion='';
+      if(payload.conversationMode==='guided'&&/^(en|es)-/.test(payload.language||'')){if(result.spokenLanguage!==payload.language)return {status:502,error:'Idioma inesperado na resposta de reserva. Sua fala está salva.'};}
+      else {if(result.spokenLanguage!=='pt-BR')return {status:502,error:'Idioma inesperado na resposta de reserva. Sua fala está salva.'};
+      result.feedback='';result.model='';result.nextQuestion='';}
     }
     console.info('CoachVoice mentor backup success:',{model:MENTOR_BACKUP_MODEL,mode});
     return {result};
@@ -401,7 +402,7 @@ export default async function handler(req, res) {
       configured: Boolean(apiKey),
       exactKeyPresent: Object.prototype.hasOwnProperty.call(process.env, 'GEMINI_API_KEY'),
       model,
-      routeVersion: '6.1.3-dual-intelligence',
+      routeVersion: '6.3.2-personal-coach-proativo',
       mentorBackupConfigured: Boolean(process.env.OPENAI_API_KEY?.trim()),
       environment: process.env.VERCEL_ENV || 'unknown'
     });
@@ -448,7 +449,12 @@ Siga exatamente o esquema JSON solicitado.
   const agileDialogue = mode==='session-dialogue' && ['mentor','daytoday'].includes(payload.area) && !payload.shortReply
     ? '\nCONVERSA COM ÁUDIO ÁGIL: comece diretamente pela resposta, sem saudações repetidas, preâmbulos ou listas desnecessárias. Para questões simples, prefira 60 a 110 palavras. Para uma questão complexa, use o espaço necessário (até o limite de 180 palavras do modo), entregando uma resposta completa e coerente; não omita o essencial nem mande pedir uma continuação. A divisão em partes acontece no aplicativo após a geração.\n'
     : '';
-  const input = `${config.task}${shortened}${agileDialogue}
+  const guidedDialogue=mode==='session-dialogue'&&payload.conversationMode==='guided'
+    ? '\nESTUDO GUIADO: esta orientação substitui somente as regras de formato conversacional da área acima. O Mentor conduz a aula e não solicita que o treinador escolha um tema novamente. Use guidedStudy.title, goal, scenario, history e o estudo autorizado. Responda primeiro à última fala, dê uma correção ou conceito concreto, um exemplo breve e APENAS UMA pergunta/exercício aplicável. Espere a resposta antes de avançar; retome o ponto de dificuldade e aumente a complexidade apenas quando houver compreensão. Se o usuário pedir encerrar, faça uma síntese e indique a próxima prática, sem insistir. Não declare domínio, progresso, fatos, compromissos ou conclusão sem evidência. Para português, inclua toda a orientação no campo spoken, com feedback/model/nextQuestion vazios. Para inglês/espanhol (language), use explicação breve em português no campo feedback e prática no idioma escolhido em spoken, modelo e próxima pergunta quando necessários; não duplique perguntas. Se target estiver presente, pratique essa frase antes de mudar o tema. Não avalie pronúncia, pausas reais ou postura sem dados analisados. Não imite autores e não atribua conteúdo a fontes não fornecidas. Evite repetir saudações e mantenha o turno em até 120 palavras.\n'
+    : '';
+  const freeStudyDialogue=mode==='session-dialogue'&&payload.conversationMode==='free'&&payload.studyContext?.purpose!=='simulation'&&!['mentor','daytoday'].includes(payload.area)
+    ? '\nCONVERSA LIVRE: responda ao assunto que o usuário introduzir; não imponha uma aula, exercício ou pergunta se ele não solicitar. Quando falar em português, preencha spoken e deixe feedback/model/nextQuestion vazios.\n' : '';
+  const input = `${config.task}${shortened}${agileDialogue}${guidedDialogue}${freeStudyDialogue}
 
 FORMATO OBRIGATÓRIO:
 Retorne SOMENTE um objeto JSON válido.
@@ -514,3 +520,4 @@ ${payloadText}`;
     });
   }
 }
+
