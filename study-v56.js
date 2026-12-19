@@ -172,6 +172,16 @@ function renderStudy(data,situation,mode){
   window.coach5115Stages?.study();
 }
 
+window.study632Guided=function(){
+  const topic=document.getElementById('study56Situation')?.value.trim();
+  if(!topic){showToast('Escolha um tema de estudo primeiro.');return;}
+  if(sourceMode==='library'){showToast('No modo somente biblioteca, gere o estudo com as fontes primeiro; use a prática do material disponível.');return;}
+  if(!window.coach54OpenSession){showToast('Mentor ainda não disponível.');return;}
+  if(window.coach56State?.()?.started&&!window.coach56State?.()?.finished){showToast('Finalize a sessão atual primeiro.');return;}
+  if(!confirm('Iniciar um estudo guiado sobre o tema selecionado? O tema será enviado à IA quando você responder.'))return;
+  window.study56Close();
+  window.coach54OpenSession('mentor',{scenario:topic.slice(0,180),goal:'Aprender e aplicar o tema em etapas. Diferencie teoria geral de dados confirmados. Não alegue ter lido fontes não fornecidas.',conversationMode:'guided',guidedStudy:{title:topic.slice(0,180),kind:'Study Coach'},useTeam:false,studyContext:{purpose:'study',title:topic.slice(0,180),body:topic.slice(0,2400),source:'Tema escolhido pelo treinador; sem trechos de livros anexados'}});
+};
 window.study56RunStudy=async function(){
   const requestedMode=sourceMode;if(requestedMode==='ai')document.getElementById('study510Retrieved')?.replaceChildren();const situation=document.getElementById('study56Situation')?.value.trim()||'';
   if(situation.length<12){showToast('Descreva um pouco mais a situação.');return;}
@@ -234,6 +244,16 @@ window.study56MarkApplied=function(){
  box.scrollIntoView?.({block:'nearest'});
 };
 window.study59ConfirmDecision=function(){const decision=document.getElementById('study59Decision')?.value.trim(),application=document.getElementById('study59Application')?.value.trim();if(!decision){showToast('Escreva sua decisão antes de salvar.');return;}const item={id:`study-${now()}`,createdAt:now(),situation:lastStudy.situation,title:lastStudy.title||'Estudo',decision,application:application||'',summary:lastStudy.aiSynthesis||lastStudy.studyFocus||'',refs:(lastStudy.refs||[]).map(r=>r.title),sourceMode:lastStudy.mode,reviewStage:0,nextReviewAt:now()+2*dayMs,decisionConfirmed:true};if(save(SESSIONS,[item,...sessions()].slice(0,200))){lastStudy.decision=decision;lastStudy.application=application;lastStudy.decisionConfirmed=true;document.getElementById('study59DecisionBox')?.remove();renderReview();showToast('Decisão salva. Revisão prevista para daqui a 2 dias.');}};
+window.study632PracticeResult=function(){
+  if(!lastStudy){showToast('Gere um estudo primeiro.');return;}
+  if(window.coach56State?.()?.started&&!window.coach56State?.()?.finished){showToast('Finalize a sessão atual primeiro.');return;}
+  if(!confirm('Usar o resultado deste estudo na mentoria guiada?'))return;
+  const result=document.getElementById('study56StudyResult')?.innerText||'';
+  if(!result.trim()){showToast('O estudo ainda não possui conteúdo.');return;}
+  const title=String(lastStudy.situation||'Estudo selecionado').slice(0,180);
+  window.study56Close();
+  window.coach54OpenSession?.('mentor',{scenario:title,goal:'Revisar o material selecionado, ensinar em etapas e propor aplicação prática. Preserve as limitações das fontes; não invente conteúdo ou citações.',conversationMode:'guided',guidedStudy:{title,kind:'Revisão do Study Coach'},useTeam:false,studyContext:{purpose:'study',title,body:result.slice(0,8500),source:'Resultado do estudo selecionado; não representa verificação independente'}});
+};
 window.study56Simulate=function(){
   if(!lastStudy)return;
   study56Close();
@@ -405,3 +425,4 @@ const pending=new Set();for(const name of ['study56RunStudy','study56RunTable','
 document.addEventListener('keydown',e=>{const overlay=document.getElementById('study56Overlay');if(e.key==='Tab'&&overlay&&!overlay.classList.contains('hidden')&&!document.querySelector('.voice-capture-overlay.open')){const nodes=[...overlay.querySelectorAll('button,input,select,textarea,a[href]')].filter(x=>!x.disabled&&(!x.closest('.study56-view')||x.closest('.study56-view').classList.contains('active')));if(nodes.length){if(e.shiftKey&&document.activeElement===nodes[0]){e.preventDefault();nodes.at(-1).focus();}else if(!e.shiftKey&&document.activeElement===nodes.at(-1)){e.preventDefault();nodes[0].focus();}}}if(e.key==='Escape'&&!document.getElementById('study56Overlay')?.classList.contains('hidden'))study56Close();});
 document.addEventListener('DOMContentLoaded',()=>{populateBooks();renderReview();renderNotebook();});
 })();
+

@@ -222,7 +222,7 @@ window.growth55Talk=async function(type){
     :[data.idea,data.why,data.example,data.practice].filter(Boolean).join(' ');
   growth55CloseModal();
   if(typeof window.go==='function')go('mentor');
-  window.coach54OpenSession?.('mentor',{scenario:data.title||'Reflexão',goal:'Conversar sobre a reflexão selecionada.',useTeam:false,studyContext:{purpose:'reflection',title:data.title,body:body.slice(0,10000),date:type==='devotional'?devotionalDate:dayKey(),source:data.__fixedBook?'obra importada':data.__localExample?'exemplo local':'leitura gerada por IA'}});
+  window.coach54OpenSession?.('mentor',{scenario:data.title||'Reflexão',goal:'Conversar sobre a reflexão selecionada.',useTeam:false,conversationMode:'guided',studyContext:{purpose:'study',title:data.title,body:body.slice(0,10000),date:type==='devotional'?devotionalDate:dayKey(),source:data.__fixedBook?'obra importada':data.__localExample?'exemplo local':'leitura gerada por IA'}});
 };
 
 window.growth55OpenLibrarySetup=function(){
@@ -267,3 +267,4 @@ window.cv514DevotionalInternals={isCompleteDev,validDate,dayOfYear,devBookKey,va
 document.addEventListener('DOMContentLoaded',()=>{renderToday();renderEvolutionPreview();;});
 window.addEventListener('storage',()=>{renderToday();renderEvolutionPreview();});
 })();
+

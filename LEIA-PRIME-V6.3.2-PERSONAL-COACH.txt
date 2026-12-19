@@ -1,0 +1,30 @@
+COACHVOICE PRIME V6.3.2 — PERSONAL COACH PROATIVO
+Atualização cumulativa das novidades do Football News Studio V6.3.1.
+
+COMO ATUALIZAR (GitHub / Vercel)
+1. Antes, exporte o backup dos registros do CoachVoice. Não limpe os dados do navegador.
+2. Extraia o ZIP. Ele contém somente os arquivos de atualização: NÃO apague o restante do repositório.
+3. Na raiz do repositório coachvoice-ai substitua os arquivos index.html, package.json, sw.js e os arquivos .js/.css da raiz.
+4. Substitua os dois arquivos dentro da pasta api existente: api/coach-ai.js e api/prime-news.js. Não os coloque na raiz. A pasta tests contém os testes históricos ajustados para a versão; mantenha-os dentro de tests. Os dois testes .test.cjs na raiz ficam na raiz.
+5. Faça commit e aguarde a publicação automática da Vercel. Não há nova chave ou função serverless exigida para esta integração; permaneça com suas configurações atuais.
+6. Abra novamente no mesmo endereço, no mesmo navegador (iPhone/iPad). Feche e reabra o PWA se estiver em cache. Não desinstale nem apague dados.
+
+GUIA DE USO
+• Mentor > PRIME Personal Coach > Missão 4 de Janeiro > Plano diário > Hoje > Estudar / praticar. Confirme o contexto selecionado e toque Iniciar estudo. O Coach abre a prática com tema e exercício. Depois, responda por voz, vídeo ou texto, conforme as permissões e opções escolhidas.
+• Em Estilo da conversa, Estudo guiado significa que o Coach inicia e conduz a aula; Conversa livre significa que você introduz o assunto; os modos Mentor e Só perguntas continuam disponíveis.
+• Inglês/espanhol: abertura breve em português e exercício no idioma selecionado. Aulas abertas mantêm o tema e conteúdo da aula.
+• Study Coach: gere um estudo como antes, use Iniciar estudo guiado para o tema ou Praticar resultado com Mentor após gerar material. Em Só biblioteca, gere primeiro o estudo para não atribuir conteúdo a fontes não fornecidas.
+• Formação, oratória, entrevistas, liderança, modelo de jogo, estúdio, preparação, leituras e conteúdos selecionados utilizam o mesmo fluxo guiado. A escolha explícita por conversa livre ou simulação é preservada.
+• Etapa audiovisual da missão habilita vídeo; a câmera só grava quando você iniciar a tentativa e conceder permissão. O Coach não afirma avaliar dicção fonética, pausas acústicas ou postura sem evidência.
+• Missão: 25 etapas de 19/12/2026 a 03/01/2027, nove dias com duas etapas. A apresentação permanece 04/01/2027. Rotina sugerida: 110 min; adapte o horário. Não altera agenda real automaticamente.
+• Migração: na primeira abertura do projeto original, as 21 atividades originais que mantêm conteúdo de fábrica passam para Plano anterior e progresso preservado. Inclui a situação de cada conclusão e datas. As atividades personalizadas, notas, tentativas, sessões e outros projetos continuam no armazenamento existente. As novas etapas ficam pendentes até sua confirmação (nenhuma conclusão antiga é inferida como conclusão de uma etapa nova). Se você alterou a data-alvo do projeto original, a migração não o substitui.
+• O cronograma completo permite consultar dias anteriores e retomar pendências. As atividades não são marcadas automaticamente pelo Mentor.
+• Café com Futebol: conserva as edições manhã/tarde/noite, manchetes, fontes, imagens quando disponíveis, leitura sequencial e Escanteio SP conforme configuração existente.
+
+VALIDAÇÃO
+- Checagem sintática dos scripts de atualização.
+- Suite npm test executada na base completa V6.3 sobreposta com esta atualização.
+- Novos testes para abertura guiada, idiomas, cronograma, migração e handler da API com resposta simulada.
+- Arquivos de voz/transcrição/TTS protegidos permaneceram intactos; testes antigos ajustados apenas onde a versão, a quantidade de etapas e os arquivos de diálogo/reader foram deliberadamente modificados.
+- Não foi possível executar o browser Chromium deste ambiente (binário não disponível). A reprodução real de voz, microfone, câmera, permissões iOS e publicação precisam ser confirmadas no aplicativo; nenhum deploy foi realizado aqui.
+- Os dois testes avulsos históricos de deployment-v5171 não pertencem ao npm test atual e já falhavam na base V6.3 por esperar a configuração antiga.
