@@ -1,3 +1,11 @@
+# CoachVoice PRIME — V6.4 (pacote completo)
+
+Instruções atuais: [LEIA-PRIME-V6.4.txt](LEIA-PRIME-V6.4.txt). Todos os arquivos da aplicação estão incluídos. O pacote não inclui chaves privadas nem dados locais de uso.
+
+---
+
+## Histórico de documentação
+
 # CoachVoice PRIME — V5.17.1 RC3.1
 
 Consulte [LEIA-PRIME-RC3.1.md](LEIA-PRIME-RC3.1.md) para correção de publicação e homologação.
