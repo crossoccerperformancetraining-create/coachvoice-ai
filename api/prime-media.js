@@ -11,11 +11,30 @@ export function parseFeed(xml,channel,now=Date.now()){
  }return [...map.values()].sort((a,b)=>Date.parse(b.publishedAt)-Date.parse(a.publishedAt)).slice(0,15);
 }
 async function load(channel){const key=channel.id,old=cache.get(key);if(old&&Date.now()-old.at<TTL)return {...old.data,cached:true};if(pending.has(key))return pending.get(key);const task=(async()=>{try{const url='https://www.youtube.com/feeds/videos.xml?'+new URLSearchParams({channel_id:channel.channelId});const r=await fetch(url,{signal:AbortSignal.timeout(10000),redirect:'error',headers:{Accept:'application/atom+xml, application/xml, text/xml'}});if(!r.ok)throw Error('source_http');const xml=await r.text();if(xml.length>1800000||!/<feed[\s>]/i.test(xml))throw Error('source_format');const data={channel:key,fetchedAt:new Date().toISOString(),items:parseFeed(xml,channel),cached:false};if(cache.size>=100)cache.delete(cache.keys().next().value);cache.set(key,{at:Date.now(),data});return data;}catch(e){if(old)return {...old.data,cached:true,stale:true};throw e;}})();pending.set(key,task);try{return await task;}finally{pending.delete(key);}}
+// V6.5: source metadata only, no downloading, transcription or arbitrary URL fetch.
+const researchCache=new Map();
+const cap=(v,n=700)=>clean(v).slice(0,n);
+const https=v=>{try{const u=new URL(v);return u.protocol==='https:'&&!u.username&&!u.password?u.href:'';}catch{return '';}};
+export function parseResearchNews(xml){return [...String(xml).matchAll(/<item(?:\s[^>]*)?>([\s\S]*?)<\/item>/gi)].slice(0,8).map((m,i)=>{const b=m[1];return {id:'news-'+i,kind:'news',title:cap(tag(b,'title'),300),publisher:cap(tag(b,'source'),120)||'Google News',url:https(clean(tag(b,'link'))),publishedAt:cap(tag(b,'pubDate'),100),description:''};}).filter(x=>x.title&&x.url);}
+export async function researchSources(topic,{fetcher=fetch,env=process.env}={}){
+ const query=topic.trim().slice(0,160),key=query.toLowerCase(),old=researchCache.get(key);
+ if(old&&Date.now()-old.at<TTL)return old.data;
+ const get=async(url,json=true)=>{const r=await fetcher(url,{signal:AbortSignal.timeout(8500),redirect:'error'});if(!r.ok)throw Error('source');return json?r.json():r.text();};
+ const providers=[
+ ['youtube',env.YOUTUBE_API_KEY?async()=>{const d=await get('https://www.googleapis.com/youtube/v3/search?'+new URLSearchParams({part:'snippet',type:'video',videoEmbeddable:'true',maxResults:'8',q:query,key:env.YOUTUBE_API_KEY}));return (d.items||[]).filter(x=>/^[\w-]{11}$/.test(x.id?.videoId||'')).map(x=>({id:'yt-'+x.id.videoId,kind:'video',videoId:x.id.videoId,title:cap(x.snippet?.title,300),publisher:cap(x.snippet?.channelTitle,120),description:cap(x.snippet?.description),publishedAt:cap(x.snippet?.publishedAt,100),url:'https://www.youtube.com/watch?v='+x.id.videoId,imageUrl:'https://i.ytimg.com/vi/'+x.id.videoId+'/hqdefault.jpg'}));}:null],
+ ['books',async()=>{const params=new URLSearchParams({q:query,maxResults:'8',printType:'books'});if(env.GOOGLE_BOOKS_API_KEY)params.set('key',env.GOOGLE_BOOKS_API_KEY);const d=await get('https://www.googleapis.com/books/v1/volumes?'+params);return (d.items||[]).filter(x=>/^[\w-]+$/.test(x.id||'')).map(x=>{const v=x.volumeInfo||{};return {id:'book-'+x.id,kind:'book',title:cap(v.title,300),publisher:cap((v.authors||[]).join(', ')||v.publisher,160),description:cap(v.description),publishedAt:cap(v.publishedDate,100),url:'https://books.google.com/books?id='+x.id,imageUrl:https(String(v.imageLinks?.thumbnail||'').replace(/^http:/,'https:'))};});}],
+ ['news',async()=>parseResearchNews(await get('https://news.google.com/rss/search?'+new URLSearchParams({q:query,hl:'pt-BR',gl:'BR',ceid:'BR:pt-419'}),false))]
+ ];
+ const batches=await Promise.all(providers.map(async([name,fn])=>{if(!fn)return{name,status:'not_configured',items:[]};try{const items=(await fn()).filter(x=>x.title&&x.url).slice(0,8);return{name,status:items.length?'ok':'empty',items};}catch{return{name,status:'unavailable',items:[]};}}));
+ const data={query,checkedAt:new Date().toISOString(),providers:batches.map(({name,status})=>({name,status})),items:batches.flatMap(x=>x.items)};
+ if(researchCache.size>=60)researchCache.delete(researchCache.keys().next().value);researchCache.set(key,{at:Date.now(),data});return data;
+}
 function send(res,status,data){res.statusCode=status;res.setHeader('Content-Type','application/json; charset=utf-8');res.setHeader('Cache-Control',status===200&&!data.stale?'public, s-maxage=120, stale-while-revalidate=30':'no-store');res.end(JSON.stringify(data));}
 export default async function handler(req,res){
  if(req.method!=='GET'){res.setHeader('Allow','GET');return send(res,405,{error:'Use GET'});}
  const q=req.query||{},action=String(q.action||'feed');
  try{
+  if(action==='research'){const topic=String(q.topic||'').trim();if(topic.length<2||topic.length>160)return send(res,400,{error:'Informe um tema entre 2 e 160 caracteres.'});return send(res,200,await researchSources(topic));}
   if(action==='video'){
    const id=String(q.id||'');if(!/^[\w-]{11}$/.test(id))return send(res,400,{error:'Vídeo inválido.'});
    const url='https://www.youtube.com/watch?v='+id;const r=await fetch('https://www.youtube.com/oembed?'+new URLSearchParams({url,format:'json'}),{signal:AbortSignal.timeout(8000),redirect:'error'});if(!r.ok)throw Error('metadata');
