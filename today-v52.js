@@ -463,10 +463,10 @@ window.today52RequestNotifications=async function(){
   toastSafe(r==='granted'?'Notificações liberadas neste navegador.':'Notificações não foram liberadas.');
 };
 window.today52ExportBackup=function(){
-  const data={version:'5.2',exportedAt:new Date().toISOString(),storage:{}};
+  const data={version:'6.6',exportedAt:new Date().toISOString(),storage:{}};
   for(let i=0;i<localStorage.length;i++){
     const k=localStorage.key(i);
-    if(k&&(k.startsWith('coachvoice')||k.startsWith('mentor')))data.storage[k]=localStorage.getItem(k);
+    if(k&&(k.startsWith('coachvoice')||k.startsWith('mentor')||/^cv\d/.test(k)))data.storage[k]=localStorage.getItem(k);
   }
   const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`coachvoice-backup-${todayKey()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
@@ -503,7 +503,7 @@ function checkReminders(){
     if(now>=trigger&&now<dt.getTime()+20*60000&&!sent[e.id]){
       const msg=`${e.time} · ${e.title}`;
       toastSafe(`🔔 ${msg}`);
-      if('Notification'in window&&Notification.permission==='granted')new Notification('CoachVoice — Agenda',{body:msg});
+      if('Notification'in window&&Notification.permission==='granted'){try{if(navigator.serviceWorker?.controller)navigator.serviceWorker.ready.then(reg=>reg.showNotification('CoachVoice — Agenda',{body:msg})).catch(()=>{});else new Notification('CoachVoice — Agenda',{body:msg});}catch{}}
       sent[e.id]=Date.now();
     }
   });
