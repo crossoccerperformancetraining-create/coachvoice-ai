@@ -1,0 +1,22 @@
+COACHVOICE PRIME V6.5 — PACOTE COMPLETO PARA PUBLICAÇÃO
+Base cumulativa V6.4 preservada. Não é um patch isolado.
+
+INSTALAÇÃO
+1. Exporte o backup dos dados do app antes da atualização.
+2. Extraia o ZIP. Envie TODOS os arquivos e pastas da raiz ao MESMO repositório GitHub (mesma pasta usada pela V6.4), substituindo os arquivos com o mesmo nome. Não envie o ZIP fechado nem uma pasta extra envolvendo os arquivos.
+3. Preserve as variáveis de ambiente já cadastradas no Vercel. Não publique chaves no GitHub. Aguarde o deploy concluir no mesmo domínio do app.
+4. Abra o aplicativo no iPhone/iPad, online, feche e abra novamente se necessário para o service worker atualizar o cache. Não limpe armazenamento local, não desinstale e não troque de domínio antes de conferir o backup.
+5. Confirme PRIME 6.5 na página Hoje. Após atualizar, confira os dados pessoais, missão, coleções, notícias e estudos.
+
+NOVIDADES
+- Hoje: ticker a cada 5 segundos, destaque a cada 10 segundos, consultas News em lotes com intervalo mínimo de 60 segundos enquanto app aberto e atualização automática habilitada. Placares da fonte pública ESPN em até 3 partidas selecionadas, com reconsulta a cada 60 segundos. Sem dados confirmados, exibe indisponibilidade. Notícias e placares continuam com abas completas.
+- Agenda real do dia, missão, acessos a Café com Futebol (06:40), Giro (12:00), Jornal PRIME (19:30), coleções, Coach TV e áudio do briefing. Horários editáveis continuam em Minha Jornada.
+- Mídia > Pesquisar estudo: digite um treinador/tema e consulte Google News RSS, Google Books e YouTube Data API. YouTube exige YOUTUBE_API_KEY no servidor; Google Books pode funcionar sem chave, ou use GOOGLE_BOOKS_API_KEY. Google News fornece manchetes e links, não artigos integrais. Cada provedor pode ter cota/indisponibilidade; fontes sem resultado são identificadas.
+- Selecione até 12 fontes, inclua a coleção atual, links pessoais e anotações. Crie roteiro original individual ou mesa redonda didática. Duração alvo 5/10/15/20/30 minutos; duração estimada calculada pelo texto recebido. Escutar e acompanhar audiovisual usam o mesmo roteiro, com cards, texto e imagens relacionadas quando disponíveis. Vídeos originais do YouTube podem ser abertos explicitamente e a narração é pausada. Alguns vídeos não permitem embed; use o link original. Não é geração de vídeo cinematográfico, transcrição ou leitura integral de livros.
+- Estudos salvos no aparelho, retomada, referências e aplicação com Mentor mediante confirmação. Duas vozes distintas são solicitadas ao Gemini na mesa redonda; a voz nativa pode usar uma só. Não alegamos ter assistido a vídeos ou lido livros completos.
+- Mentor: seleção de voz por sessão, IA por padrão; troca explícita entre IA, aparelho e texto. Sem alternância automática. Em Fechar, escolha guardar para retomar; Finalizar conclui. A sessão interrompida pode ser retomada na tela Hoje, com último exercício e histórico. O Mentor recebe histórico de exercícios do tema e evita repetir respostas exatas; revisão solicitada é permitida.
+- Dados antigos, arquivos, endpoints e agendamento V6.4 mantidos. Avisos continuam dependentes de aplicativo aberto; sem push independente com app fechado.
+
+TESTES
+npm test — inclui suíte histórica e novos testes de API com fontes simuladas, validação dos IDs no roteiro e integração estática.
+A validação automatizada não substitui teste do Safari no dispositivo, nem confirma credenciais/cotas dos provedores externos. Faça teste real pós-publicação com áudio, vídeo, pesquisa e retomada.

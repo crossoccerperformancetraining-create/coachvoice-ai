@@ -18,7 +18,7 @@
    stop();const thisTurn=sequence,audio=options.player||defaultPlayer();active=audio;
    if(!audio)throw Error('Reprodutor indisponível.');
    const value=String(text||'').trim();if(!value)throw Error('Resposta vazia.');if(value.length>3000)throw Error('Texto longo: use o leitor por partes para não cortar a resposta.');
-   const voice=localStorage.getItem('coachvoice-voice')||'auto',language=options.language||'pt-BR';
+   const voice=['male','female','auto'].includes(options.voice)?options.voice:(localStorage.getItem('coachvoice-voice')||'auto'),language=options.language||'pt-BR';
    const profile=options.profile||'conversation';
    const id=JSON.stringify([voice,language,profile,value]);const notify=options.onStatus||(()=>{});
    try{

@@ -1,0 +1,7 @@
+# CoachVoice PRIME RC3.1: arquivos antigos enviados na pasta errada.
+# Os arquivos corretos da interface permanecem na raiz.
+/api/index.html
+/api/mentor-v52.js
+/api/sw.js
+/api/package.json
+/api/LEIA-V5.7.3-AUDIO-IPHONE.txt
