@@ -67,7 +67,7 @@ const SCORE_LEAGUES=Object.freeze({'eng.1':'Premier League','bra.1':'Brasileirã
 const scoresCache=new Map(),scorePending=new Map(),articleCache=new Map(),articlePending=new Map();
 const dayBR=now=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(now));
 const clip=(v,n=180)=>clean(v).slice(0,n);
-export function parseScores(data,league,now=Date.now()){
+export function parseScores(data,league,now=Date.now(),requestedDate=dayBR(now)){
  if(!Object.hasOwn(SCORE_LEAGUES,league)||!Array.isArray(data?.events))throw Error('score_format');
  const matches=[];for(const event of data.events.slice(0,80)){
   const c=event.competitions?.[0],teams=c?.competitors||[],home=teams.find(t=>t.homeAway==='home'),away=teams.find(t=>t.homeAway==='away'),status=c?.status||event.status||{},type=status.type||{};
@@ -75,15 +75,15 @@ export function parseScores(data,league,now=Date.now()){
   const hn=clip(home.team?.displayName||home.team?.shortDisplayName||home.team?.name,100),an=clip(away.team?.displayName||away.team?.shortDisplayName||away.team?.name,100);if(!hn||!an)continue;
   const state=['pre','in','post'].includes(type.state)?type.state:'unknown',number=t=>/^\d{1,2}$/.test(String(t?.score??''))?Number(t.score):null;
   const display=state==='pre'?null:number(home),other=state==='pre'?null:number(away);
-  matches.push({id:String(event.id),date:event.date,home:hn,away:an,homeScore:display,awayScore:other,state,detail:clip(type.shortDetail||type.detail||type.description,70),clock:clip(status.displayClock,20),url:'https://www.espn.com.br/futebol/partida/_/jogoId/'+event.id});
+  matches.push({id:String(event.id),date:event.date,home:hn,away:an,homeScore:display,awayScore:other,state,detail:clip(type.shortDetail||type.detail||type.description,70),clock:clip(status.displayClock,20),broadcasts:[...new Set([...(c.broadcasts||[]).flatMap(b=>b.names||[]),...(c.geoBroadcasts||[]).map(b=>b.media?.shortName)].filter(Boolean).map(x=>clip(x,80)))],url:'https://www.espn.com.br/futebol/partida/_/jogoId/'+event.id});
  }
- return {league,label:SCORE_LEAGUES[league],source:'ESPN · placar público',date:dayBR(now),checkedAt:new Date(now).toISOString(),matches};
+ return {league,label:SCORE_LEAGUES[league],source:'ESPN · placar público',date:requestedDate,checkedAt:new Date(now).toISOString(),matches};
 }
-async function scores(league){
- const date=dayBR(Date.now()),key=league+'|'+date,old=scoresCache.get(key);if(old&&Date.now()-old.at<60000)return old.data;if(scorePending.has(key))return scorePending.get(key);
+async function scores(league,date=dayBR(Date.now())){
+ const key=league+'|'+date,old=scoresCache.get(key);if(old&&Date.now()-old.at<60000)return old.data;if(scorePending.has(key))return scorePending.get(key);
  const task=(async()=>{try{
  const url='https://site.api.espn.com/apis/site/v2/sports/soccer/'+league+'/scoreboard?'+new URLSearchParams({dates:date.replace(/-/g,''),limit:'100'});
- const r=await fetch(url,{signal:AbortSignal.timeout(8000),redirect:'error',headers:{Accept:'application/json'}});if(!r.ok)throw Error('score_http');const d=parseScores(await r.json(),league);
+ const r=await fetch(url,{signal:AbortSignal.timeout(8000),redirect:'error',headers:{Accept:'application/json'}});if(!r.ok)throw Error('score_http');const d=parseScores(await r.json(),league,Date.now(),date);
  scoresCache.set(key,{data:d,at:Date.now()});if(scoresCache.size>30)scoresCache.delete(scoresCache.keys().next().value);return d;
  }catch(e){if(old)return {...old.data,stale:true};throw e;}})();scorePending.set(key,task);try{return await task;}finally{scorePending.delete(key);}
 }
@@ -114,9 +114,32 @@ async function articleContext(url,title,publisher){
  const m=articleMetadata(await limitedText(r),title,publisher);d={status:m.excerpt?'source_description':'headline_only',excerpt:m.excerpt||'',imageUrl:m.imageUrl||'',videoUrl:m.videoUrl||'',contextSource:allowed,contextPublisher:publisher};
  }catch{d={status:'unavailable',excerpt:'',imageUrl:'',videoUrl:''};}articleCache.set(key,{data:d,at:Date.now()});if(articleCache.size>120)articleCache.delete(articleCache.keys().next().value);return d;})();articlePending.set(key,task);try{return await task;}finally{articlePending.delete(key);}
 }
+const validGameDate=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d+'T12:00:00Z'))&&new Date(d+'T12:00:00Z').toISOString().slice(0,10)===d;
+const stateCache=new Map(),statePending=new Map();
+async function stateProvider(endpoint,params,ttl){
+ const key=process.env.API_FOOTBALL_KEY||process.env.API_SPORTS_KEY;if(!key)throw Error('Estaduais: chave API-Football não configurada no servidor.');
+ const cacheKey=endpoint+'?'+new URLSearchParams(params),old=stateCache.get(cacheKey);if(old&&Date.now()-old.at<ttl)return old.value;
+ if(statePending.has(cacheKey))return statePending.get(cacheKey);
+ const task=(async()=>{try{const r=await fetch('https://v3.football.api-sports.io/'+cacheKey,{signal:AbortSignal.timeout(12000),redirect:'error',headers:{'x-apisports-key':key,Accept:'application/json'}});if(!r.ok)throw Error('Fonte estadual indisponível.');const j=await r.json();if(j.errors&&Object.keys(j.errors).length)throw Error('Fonte estadual recusou a consulta ou atingiu o limite.');if(!Array.isArray(j.response))throw Error('Resposta estadual inválida.');const value={rows:j.response,checkedAt:new Date().toISOString(),stale:false};stateCache.set(cacheKey,{value,at:Date.now()});if(stateCache.size>100)stateCache.delete(stateCache.keys().next().value);return value;}catch(e){if(old)return {...old.value,stale:true};throw e;}})();statePending.set(cacheKey,task);try{return await task;}finally{statePending.delete(cacheKey);}
+}
+export function parseStateFixtures(rows){
+ return rows.flatMap(r=>{const f=r.fixture,t=r.teams,code=f?.status?.short;if(!f?.id||!Number.isFinite(Date.parse(f.date))||!t?.home?.name||!t.away?.name)return [];const state=['1H','HT','2H','ET','P','BT','LIVE'].includes(code)?'in':['FT','AET','PEN'].includes(code)?'post':['NS','TBD'].includes(code)?'pre':'unknown';const score=v=>state==='pre'||v===null||v===undefined||!Number.isFinite(Number(v))?null:Number(v);return [{id:String(f.id),home:clip(t.home.name,100),away:clip(t.away.name,100),date:f.date,state,detail:clip(f.status.long,70),homeScore:score(r.goals?.home),awayScore:score(r.goals?.away),broadcasts:[]}];});
+}
+async function stateAction(req,res,action){
+ const season=String(req.query?.season||'');if(!/^20[2-3]\d$/.test(season))return send(res,400,{error:'Temporada inválida.'});
+ const league=String(req.query?.league||''),date=String(req.query?.date||'');
+ if(action!=='state-leagues'&&!/^\d{1,7}$/.test(league))return send(res,400,{error:'Competição inválida.'});
+ if(action==='state-fixtures'&&(!validGameDate(date)||!date.startsWith(season)))return send(res,400,{error:'Data inválida para a temporada.'});
+ try{const source='API-Football · cobertura da fonte';
+ if(action==='state-leagues'){const d=await stateProvider('leagues',{country:'Brazil',season},21600000);return send(res,200,{source,checkedAt:d.checkedAt,stale:d.stale,leagues:d.rows.filter(r=>r.league?.id&&r.league?.name).map(r=>({id:r.league.id,name:clip(r.league.name,100)}))});}
+ if(action==='state-fixtures'){const d=await stateProvider('fixtures',{league,season,date,timezone:'America/Maceio'},60000);return send(res,200,{source,date,checkedAt:d.checkedAt,stale:d.stale,label:clip(d.rows[0]?.league?.name||'Estadual',100),matches:parseStateFixtures(d.rows)});}
+ const d=await stateProvider('standings',{league,season},3600000);return send(res,200,{source,checkedAt:d.checkedAt,stale:d.stale,groups:d.rows.flatMap(r=>(r.league?.standings||[]).map(g=>({name:clip(g[0]?.group||r.league?.name||'Classificação',100),rows:g.map(t=>({rank:t.rank,team:clip(t.team?.name,100),points:t.points}))})))});
+ }catch(e){return send(res,503,{error:clip(e.message||'Fonte estadual indisponível.',200)});}
+}
 function send(res,status,data){res.statusCode=status;res.setHeader('Content-Type','application/json; charset=utf-8');res.setHeader('Cache-Control',status===200&&!data.stale&&!data.partial?'public, s-maxage=60, stale-while-revalidate=30':'no-store');res.end(JSON.stringify(data));}
 export default async function handler(req,res){if(req.method!=='GET'){res.setHeader('Allow','GET');return send(res,405,{error:'Use GET'});}const action=String(req.query?.action||'feed');
- if(action==='scores'){const league=String(req.query?.league||'eng.1');if(!Object.hasOwn(SCORE_LEAGUES,league))return send(res,400,{error:'Competição não disponível'});try{return send(res,200,await scores(league));}catch{return send(res,503,{error:'Placar indisponível na fonte. Não há resultados simulados.'});}}
+ if(['state-leagues','state-fixtures','state-standings'].includes(action))return stateAction(req,res,action);
+ if(action==='scores'){const league=String(req.query?.league||'eng.1');if(!Object.hasOwn(SCORE_LEAGUES,league))return send(res,400,{error:'Competição não disponível'});const date=String(req.query?.date||dayBR(Date.now()));if(!validGameDate(date))return send(res,400,{error:'Data inválida'});try{return send(res,200,await scores(league,date));}catch{return send(res,503,{error:'Placar indisponível na fonte. Não há resultados simulados.'});}}
  if(action==='context'){const title=clip(req.query?.title,300),url=String(req.query?.url||'').slice(0,1800),publisher=clip(req.query?.publisher,100);if(!title||!safe(url))return send(res,400,{error:'Matéria inválida'});
  try{let d=await articleContext(url,title,publisher);if(!d.excerpt){
  // Prefer a directly related, dated entry already in the catalog; title matching must be strong.
