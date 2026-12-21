@@ -1,0 +1,17 @@
+COACHVOICE PRIME V6.6 — CENTRAL INTELIGENTE (ATUALIZAÇÃO COMPLETA)
+Base: V6.5 completa, mantendo as rotas e os módulos anteriores.
+
+INSTALAÇÃO
+1. No CoachVoice atual, faça o backup das informações (Configurações/Preferências).
+2. Extraia o ZIP. Envie TODOS os arquivos e pastas extraídos para a raiz do mesmo repositório GitHub conectado à Vercel. Não envie o ZIP dentro do repositório como substituto do código.
+3. Confirme que index.html, sw.js, vercel.json, prime6-*.mjs e as pastas api/, data/ estão presentes.
+4. Aguarde a implantação Vercel. Abra no mesmo endereço, atualize a página e feche/reabra o PWA. Não apague dados do navegador nem desinstale o PWA antes de guardar o backup.
+5. Confira o cabeçalho PRIME 6.6. As chaves de armazenamento anteriores são mantidas. O exportador agora inclui também as chaves PRIME iniciadas por cv.
+
+HOJE: agenda recolhível, compromisso e jornada, Missão 4 de Janeiro, briefing narrado, retomada, giro rotatório 3 segundos e placares. Formação, diário, memória, demais módulos continuam acessíveis em Mais ferramentas/Mídia/Mentor.
+AGENDA: escolha Hoje/Amanhã/7 dias/Mês ou data; compromisso por texto ou áudio (a gravação é enviada à API de transcrição configurada). Confirme título, data, horário e contexto antes de salvar. Edite, conclua, exclua, replaneje e confira conflitos. O botão Preparar abre uma sugestão contextual e o Mentor pede consentimento para receber os dados. O estudo pode virar um novo compromisso. A ativação dos avisos internos requer app aberto; notificação externa depende de permissão e compatibilidade.
+JORNADA: devocional reconhecido ao marcar concluído no leitor; Missão usa as tarefas existentes; comunicação reconhecida por sessão registrada com resposta; podcast e jornais são marcados ao terminar reprodução; outros itens permitem confirmação manual. Fechamento salva reflexão; reprogramação exige seleção e confirmação. A Missão permanece com seus registros existentes.
+JOGOS: ESPN para ligas já integradas, datas selecionáveis e transmissão quando fornecida pela fonte (confirme disponibilidade brasileira). Todos os 27 estados disponíveis para consulta; Paulista A1, A2, A3, A4 e Segunda Divisão. Para placar/ classificação estadual estruturados, opcionalmente configure API_FOOTBALL_KEY (ou API_SPORTS_KEY) nas variáveis de ambiente da Vercel. A chave fica no servidor. Cobertura/limites variam conforme plano e temporada; sem dados, o app disponibiliza busca e informa a ausência. Não há placares simulados.
+NEWS: edição 06h40, 12h00 e 19h30; áudio e audiovisual usando imagens/vídeos quando retornados pelas fontes, não vídeo gerado. Radar prioriza ECUS, A4, adversários, mercado e pré-temporada sem remover notícias do restante do feed.
+MÍDIA: podcast com as referências existentes, opção criar estudo a partir de vídeo, histórico Coaching TV e ponto de retomada anotado manualmente em minutos:segundos. A posição não é capturada automaticamente do YouTube. Estudos preservam a posição do leitor por segmento.
+LIMITES: não há publicação automática, push com app fechado, garantia de cobertura de todas as ligas ou de transcrição por todos os dispositivos. Teste microfone/narração/notificações no iPhone/iPad depois que a Vercel concluir.
