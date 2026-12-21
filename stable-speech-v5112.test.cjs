@@ -29,14 +29,16 @@ test('bloqueio do Safari preserva resposta para ser ouvida no toque',async()=>{
  const status=await h.engine.speak('Uma resposta importante.',{onBlocked:()=>notified++});
  assert.equal(status,'blocked');assert.equal(notified,1);
 });
-test('sessões usam modo nativo primeiro com fallback opcional e botão ouvir',()=>{
+test('sessões mantêm voz escolhida e oferecem alternativa explícita',()=>{
  const session=fs.readFileSync(path.join(root,'session-v54.js'),'utf8');
  const mentor=fs.readFileSync(path.join(root,'mentor-v52.js'),'utf8');
  const conv=fs.readFileSync(path.join(root,'conversation-merge-v56.js'),'utf8');
  const index=fs.readFileSync(path.join(root,'index.html'),'utf8');
- assert.ok(session.includes("getMode?.()!=='gemini'"));
+ assert.ok(session.includes("s.voiceMode==='device'"));
  assert.ok(session.includes("window.coach5112Voice.speak(segment.text"));
  assert.ok(session.includes('s.blockedSpeech={segments:segments.slice(i)'));
+ assert.ok(session.includes('showVoiceChoice()'));
+ assert.ok(!session.includes('Voz do aparelho (alternativa):'));
  assert.ok(mentor.includes("getMode()==='stable'"));
  assert.ok(conv.includes('cv5111HearReply'));
  assert.ok(index.includes('id="cv5112VoiceMode"'));
