@@ -338,6 +338,14 @@
     {
       "src": "prime-personal-v630.css",
       "use": "@vercel/static"
+    },
+    {
+      "src": "prime-intelligence-v650.js",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "prime-intelligence-v650.css",
+      "use": "@vercel/static"
     }
   ],
   "routes": [

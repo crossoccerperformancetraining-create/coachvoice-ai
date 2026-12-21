@@ -19,7 +19,7 @@
  window.cvUnifiedRead=async function(text,options={}){
    const segments=Array.isArray(options.segments)?options.segments.map(clean).filter(Boolean):null;
    const full=segments?.length?segments.join(' '):clean(text),box=options.container||document.body,profile=options.profile||'reading';if(!full)return;
-   if(active?.box===box&&active.full===full&&active.profile===profile&&active.controls.isConnected){active.play();return active;}
+   if(active?.box===box&&active.full===full&&active.profile===profile&&active.controls.isConnected){if(options.autoplay!==false)active.play();return active;}
    active?.dispose();
    const partSegments=[];const list=segments?.length?segments.flatMap((segment,i)=>chunks(segment).map(chunk=>{partSegments.push(i);return chunk;})):chunks(full);
    const position=POS_KEY+':'+keyFor(full),positionV2=position+(segments?.length?':studio-v1':':v513');
@@ -44,7 +44,7 @@
      }
      if(!window.mentor531PlayAudio)return 'error';
      return new Promise(resolve=>{let done=false;const finish=result=>{if(done)return;done=true;resolve(result);};settle=finish;
-       window.mentor531PlayAudio(list[index],{player,box:controls,language:options.language||'pt-BR',profile,onStatus:m=>{if(turn===epoch)update(`Parte ${index+1}/${list.length} · ${m}`);},onStart:()=>{if(turn===epoch){blocked=false;pausedInPlace=false;mediaStarted=true;if(segments?.length)player.playbackRate=studioRate;update();}},onEnded:()=>finish('completed'),onError:()=>finish('error'),onBlocked:()=>{if(turn===epoch){blocked=true;player.hidden=false;update('Safari bloqueou o início. Toque em Liberar áudio para continuar esta parte.');}}}).catch(e=>{if(turn===epoch)lastFailure=e?.message||'Voz de IA indisponível.';finish('error');});
+       window.mentor531PlayAudio(list[index],{player,box:controls,language:options.language||'pt-BR',profile,voice:options.segmentVoices?.[partSegments[index]??index],onStatus:m=>{if(turn===epoch)update(`Parte ${index+1}/${list.length} · ${m}`);},onStart:()=>{if(turn===epoch){blocked=false;pausedInPlace=false;mediaStarted=true;if(segments?.length)player.playbackRate=studioRate;update();}},onEnded:()=>finish('completed'),onError:()=>finish('error'),onBlocked:()=>{if(turn===epoch){blocked=true;player.hidden=false;update('Safari bloqueou o início. Toque em Liberar áudio para continuar esta parte.');}}}).catch(e=>{if(turn===epoch)lastFailure=e?.message||'Voz de IA indisponível.';finish('error');});
      });
    }
    async function play(){
@@ -61,7 +61,7 @@
    controls.querySelector('[data-action="stop"]').onclick=pause;
    for(const [action,delta] of [['prev',-1],['next',1]])controls.querySelector(`[data-action="${action}"]`).onclick=()=>{stop();completed=false;index=Math.min(list.length-1,Math.max(0,index+delta));persist();update();notifyPart();};
    select.onchange=()=>{stop();selected=select.value;put(MODE_KEY,selected);update('Voz alterada. Retome a leitura.');};
-   active={box,full,profile,controls,stop,dispose,play,parts:list.length};update();if(options.autoplay!==false)play();return active;
+   active={box,full,profile,controls,stop,dispose,play,parts:list.length};update();if(options.autoplay!==false)play();else notifyPart();return active;
  };
 })();
 
