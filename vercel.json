@@ -354,9 +354,24 @@
     {
       "src": "prime-central-v660.css",
       "use": "@vercel/static"
+    },
+    {
+      "src": "prime-navigation-v661.js",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "prime-navigation-v661.css",
+      "use": "@vercel/static"
     }
   ],
   "routes": [
+    {
+      "src": "^/prime-navigation-v661\\.(js|css)$",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate"
+      },
+      "continue": true
+    },
     {
       "src": "^/prime-central-v660\\.(js|css)$",
       "headers": {
