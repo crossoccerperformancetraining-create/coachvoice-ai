@@ -1,2 +1,2 @@
-COACHVOICE PRIME V6.6 — leia LEIA-PRIME-V6.6.txt.
+COACHVOICE PRIME V6.6.1 — leia LEIA-PRIME-V6.6.1.txt.
 ZIP completo cumulativo: extraia e envie todos os arquivos e pastas desta raiz para o mesmo repositório GitHub. Não envie o ZIP fechado nem uma pasta externa. Preserve variáveis Vercel, domínio e dados locais. Faça backup antes de atualizar.

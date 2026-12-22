@@ -1,0 +1,23 @@
+COACHVOICE PRIME 6.6.1 — MENU PREMIUM
+Atualização cumulativa da base 6.6.0; não substitui a estrutura funcional.
+
+NAVEGAÇÃO
+• Hoje: agenda resumida, missão, devocional, giro esportivo, jogos e evolução.
+• Agenda: compromissos pessoais, áudio e planejamento.
+• Futebol: Jogos | News | Jornal | Mídia. Cada aba abre sua própria página.
+• Mentor: mentoria, conversas e preparação para a Missão 4 de Janeiro.
+• Formação: estudo, idiomas, oratória, entrevistas, biblioteca e sessões.
+Menu lateral com ícones, grupos recolhíveis e indicação da área selecionada.
+News mantém jornal em três edições e radar profissional, agora recolhíveis.
+As funções e chaves de armazenamento existentes são preservadas.
+
+INSTALAÇÃO
+1. Faça backup pelo próprio CoachVoice antes de atualizar.
+2. Extraia o ZIP (não envie o ZIP fechado).
+3. Envie TODOS os arquivos e pastas extraídos à raiz do mesmo repositório GitHub, substituindo as versões anteriores.
+4. Aguarde o deploy da Vercel. Mantenha as variáveis e o endereço do projeto.
+5. Abra ou reabra o aplicativo online e confirme 6.6.1 no cabeçalho.
+Não apague dados do navegador nem desinstale o PWA para fazer a atualização.
+
+VALIDAÇÃO
+Testes automatizados: npm test, incluindo a navegação e os assets. O teste visual no navegador e o uso real no Safari/iPhone/iPad não puderam ser executados neste ambiente; valide após o deploy. As integrações externas continuam sujeitas à configuração e à disponibilidade de suas fontes.
