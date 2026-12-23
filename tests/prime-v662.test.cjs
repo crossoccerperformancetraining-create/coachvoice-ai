@@ -13,6 +13,6 @@ test('ações de leitura sem conteúdo avisam o treinador',()=>{
  assert.equal(read('prime-daily-v610.js').split('Gere uma leitura primeiro.').length-1,3);
 });
 test('versão única no pacote, no cache e no menu',()=>{
- const v=JSON.parse(read('package.json')).version;assert.equal(v,'6.6.2');
+ const v=JSON.parse(read('package.json')).version;assert.equal(v,'6.6.3');
  for(const f of ['sw.js','prime-navigation-v661.js'])assert.ok(read(f).includes(v));
 });

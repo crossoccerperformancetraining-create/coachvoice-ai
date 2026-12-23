@@ -16,6 +16,9 @@
  }
  window.cvUnifiedReaderInternals={chunks,keyFor};
  window.cvUnifiedStop=()=>active?.stop();
+ // Ao trocar de aba, a leitura em andamento continua no mini player; as demais são encerradas.
+ window.cvUnifiedLeave=()=>{if(!(window.cvReaderState&&active?.isPlaying()))active?.stop();};
+ window.cvUnifiedPlaying=()=>Boolean(active?.isPlaying());
  window.cvUnifiedRead=async function(text,options={}){
    const segments=Array.isArray(options.segments)?options.segments.map(clean).filter(Boolean):null;
    const full=segments?.length?segments.join(' '):clean(text),box=options.container||document.body,profile=options.profile||'reading';if(!full)return;
@@ -24,34 +27,41 @@
    const partSegments=[];const list=segments?.length?segments.flatMap((segment,i)=>chunks(segment).map(chunk=>{partSegments.push(i);return chunk;})):chunks(full);
    const position=POS_KEY+':'+keyFor(full),positionV2=position+(segments?.length?':studio-v1':':v513');
    const notifyPart=()=>{try{options.onPart?.(partSegments[index]??index,index,list.length);}catch{}};
-   let lastFailure='',pausedInPlace=false,mediaStarted=false;let index=Math.max(0,Math.min(Number(get(positionV2,0))||0,list.length-1)),completed=false,playing=false,epoch=0,settle=null,blocked=false,selected=get(MODE_KEY,'gemini');
+   let fallback=false,lastFailure='',pausedInPlace=false,mediaStarted=false;let index=Math.max(0,Math.min(Number(get(positionV2,0))||0,list.length-1)),completed=false,playing=false,epoch=0,settle=null,blocked=false,selected=get(MODE_KEY,'gemini');
    const player=options.player||new Audio();player.preload='auto';player.controls=true;
-   const controls=document.createElement('div');controls.className='cv512-reader-controls';controls.innerHTML=`<div class="cv512-reader-buttons"><button type="button" data-action="play">▶ Ouvir</button><button type="button" data-action="prev">‹ Anterior</button><button type="button" data-action="next">Próxima ›</button><button type="button" data-action="stop">■ Pausar</button></div><label>Voz <select data-action="mode"><option value="gemini">Voz de IA · Gemini</option><option value="device">Voz do aparelho</option></select></label><progress max="${list.length}" value="${index}" aria-label="Progresso da leitura"></progress><p data-status role="status"></p>`;
-   const select=controls.querySelector('select');select.value=selected;
-   let studioRate=1;if(segments?.length){const speed=document.createElement('label');speed.innerHTML='<span>Velocidade do jornal</span> <select aria-label="Velocidade do jornal"><option value="0.85">0,85×</option><option value="1">1×</option><option value="1.15">1,15×</option><option value="1.25">1,25×</option></select>';const speedSelect=speed.querySelector('select');studioRate=Number(get('cv512-studio-rate','1'))||1;if(![.85,1,1.15,1.25].includes(studioRate))studioRate=1;speedSelect.value=String(studioRate);speedSelect.onchange=()=>{studioRate=Number(speedSelect.value)||1;put('cv512-studio-rate',studioRate);player.playbackRate=studioRate;};controls.append(speed);player.playbackRate=studioRate;}
+   const controls=document.createElement('div');controls.className='cv512-reader-controls';controls.innerHTML=`<div class="cv512-reader-buttons"><button type="button" data-action="play">▶ Ouvir</button><button type="button" data-action="prev">‹ Anterior</button><button type="button" data-action="next">Próxima ›</button><button type="button" data-action="stop">■ Pausar</button></div><label>Voz <select data-action="mode"><option value="gemini">Voz de IA · Gemini</option><option value="device">Voz do aparelho</option></select></label><label>Velocidade <select data-action="speed" aria-label="Velocidade"><option value="0.85">0,85×</option><option value="0.92">0,9×</option><option value="1">1×</option><option value="1.15">1,15×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select></label><progress max="${list.length}" value="${index}" aria-label="Progresso da leitura"></progress><p data-status role="status"></p>`;
+   const select=controls.querySelector('[data-action="mode"]');select.value=selected;
+   // Velocidade para qualquer leitura; jornal e textos guardam preferências separadas.
+   const RATES=[.85,.92,1,1.15,1.25,1.5],RATE_KEY=segments?.length?'cv512-studio-rate':'cv512-reading-rate';let studioRate=Number(get(RATE_KEY,''));
+   if(!RATES.includes(studioRate)){studioRate=1;if(!segments?.length){let v=.92;try{v=Number(JSON.parse(get('coachvoice-v52-settings','{}')).voiceRate)||.92;}catch{}studioRate=RATES.reduce((x,y)=>Math.abs(y-v)<Math.abs(x-v)?y:x);}}
+   const speedSelect=controls.querySelector('[data-action="speed"]');speedSelect.value=String(studioRate);speedSelect.onchange=()=>{studioRate=Number(speedSelect.value)||1;put(RATE_KEY,studioRate);player.playbackRate=studioRate;};player.playbackRate=studioRate;
    if(!options.player){player.hidden=true;controls.append(player);}
    if(box===document.body)box.append(controls);else box.after(controls);
-   const update=message=>{controls.querySelector('[data-status]').textContent=message||`Parte ${index+1} de ${list.length}`;controls.querySelector('progress').value=completed?list.length:index;controls.querySelector('[data-action="play"]').textContent=pausedInPlace?'▶ Retomar do ponto atual':playing&&!blocked?'▶ Em reprodução':completed?'↻ Ouvir novamente':blocked?'▶ Liberar áudio':'▶ Ouvir / retomar';};
+   const update=message=>{controls.querySelector('[data-status]').textContent=message||`Parte ${index+1} de ${list.length}`;controls.querySelector('progress').value=completed?list.length:index;controls.querySelector('[data-action="play"]').textContent=pausedInPlace?'▶ Retomar do ponto atual':playing&&!blocked?'▶ Em reprodução':completed?'↻ Ouvir novamente':blocked?'▶ Liberar áudio':'▶ Ouvir / retomar';report();};
+   // Estado para o mini player e a tela de bloqueio.
+   const report=()=>window.cvReaderState?.({api:active?.controls===controls?active:null,title:options.title||'',part:options.partTitles?.[partSegments[index]??index]||'',index,total:list.length,playing:playing&&!pausedInPlace&&!blocked,paused:pausedInPlace||blocked,completed,box,controls,player});
    const persist=()=>put(positionV2,index);
    function stop(){epoch++;playing=false;blocked=false;pausedInPlace=false;mediaStarted=false;const pending=settle;settle=null;pending?.('cancelled');player.pause();window.mentor531StopAudioPlayback?.();window.coach5112Voice?.stop();window.speechSynthesis?.cancel();persist();update(`Pausada na parte ${index+1} de ${list.length}.`);}
    function pause(){if(selected==='gemini'&&playing&&mediaStarted&&!blocked){player.pause();pausedInPlace=true;persist();update(`Voz de IA pausada · parte ${index+1} de ${list.length}.`);return;}stop();}
-   function dispose(){stop();controls.remove();if(active?.controls===controls)active=null;}
+   function dispose(){stop();controls.remove();if(active?.controls===controls)active=null;window.cvReaderState?.(null);}
    async function part(turn){
      notifyPart();
-     if(selected==='device'){
-       if(window.coach5112Voice?.canSpeak?.())return window.coach5112Voice.speak(list[index],{lang:options.language||'pt-BR',...(segments?.length?{rate:studioRate*.95}:{}),onStatus:m=>{if(turn===epoch)update(m);}});
-       return new Promise(resolve=>{if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return resolve('error');settle=resolve;const u=new SpeechSynthesisUtterance(list[index]);u.lang=options.language||'pt-BR';u.rate=.92*(segments?.length?studioRate:1);u.onend=()=>resolve('completed');u.onerror=()=>resolve('error');window.speechSynthesis.speak(u);});
+     if(selected==='device'||fallback){
+       if(window.coach5112Voice?.canSpeak?.())return window.coach5112Voice.speak(list[index],{lang:options.language||'pt-BR',rate:studioRate*.95,onStatus:m=>{if(turn===epoch)update(m);}});
+       return new Promise(resolve=>{if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return resolve('error');settle=resolve;const u=new SpeechSynthesisUtterance(list[index]);u.lang=options.language||'pt-BR';u.rate=.95*studioRate;u.onend=()=>resolve('completed');u.onerror=()=>resolve('error');window.speechSynthesis.speak(u);});
      }
      if(!window.mentor531PlayAudio)return 'error';
      return new Promise(resolve=>{let done=false;const finish=result=>{if(done)return;done=true;resolve(result);};settle=finish;
-       window.mentor531PlayAudio(list[index],{player,box:controls,language:options.language||'pt-BR',profile,voice:options.segmentVoices?.[partSegments[index]??index],onStatus:m=>{if(turn===epoch)update(`Parte ${index+1}/${list.length} · ${m}`);},onStart:()=>{if(turn===epoch){blocked=false;pausedInPlace=false;mediaStarted=true;if(segments?.length)player.playbackRate=studioRate;update();}},onEnded:()=>finish('completed'),onError:()=>finish('error'),onBlocked:()=>{if(turn===epoch){blocked=true;player.hidden=false;update('Safari bloqueou o início. Toque em Liberar áudio para continuar esta parte.');}}}).catch(e=>{if(turn===epoch)lastFailure=e?.message||'Voz de IA indisponível.';finish('error');});
+       window.mentor531PlayAudio(list[index],{player,box:controls,language:options.language||'pt-BR',profile,voice:options.segmentVoices?.[partSegments[index]??index],onStatus:m=>{if(turn===epoch)update(`Parte ${index+1}/${list.length} · ${m}`);},onStart:()=>{if(turn===epoch){blocked=false;pausedInPlace=false;mediaStarted=true;player.playbackRate=studioRate;update();if(index+1<list.length)window.mentor531PrefetchAudio?.(list[index+1],{language:options.language||'pt-BR',profile,voice:options.segmentVoices?.[partSegments[index+1]??index+1]});}},onEnded:()=>finish('completed'),onError:()=>finish('error'),onCancelled:()=>{if(turn!==epoch)return;epoch++;playing=false;blocked=false;pausedInPlace=false;mediaStarted=false;settle=null;persist();update('Pausada: outro áudio começou.');finish('cancelled');},onBlocked:()=>{if(turn===epoch){blocked=true;player.hidden=false;update('Safari bloqueou o início. Toque em Liberar áudio para continuar esta parte.');}}}).catch(e=>{if(turn===epoch)lastFailure=e?.message||'Voz de IA indisponível.';finish('error');});
      });
    }
    async function play(){
      if(playing){if(blocked||pausedInPlace){try{await player.play();}catch{update('Toque novamente para liberar o áudio.');}}return;}
      if(completed){index=0;completed=false;persist();}
-     lastFailure='';playing=true;const turn=++epoch;update();
+     lastFailure='';fallback=false;playing=true;const turn=++epoch;update();
      while(turn===epoch&&index<list.length){const result=await part(turn);if(turn!==epoch)return;settle=null;blocked=false;pausedInPlace=false;mediaStarted=false;
+       // Se a voz de IA falhar, a leitura segue com a voz do aparelho em vez de parar.
+       if(result==='error'&&selected==='gemini'&&!fallback&&window.coach5112Voice?.canSpeak?.()){fallback=true;update('Voz de IA indisponível agora. Continuando com a voz do aparelho.');continue;}
        if(result!=='completed'){playing=false;persist();update((lastFailure?lastFailure+' ':'')+'Áudio interrompido nesta parte. Retome ou altere a voz.');return;}
        if(index===list.length-1){completed=true;playing=false;index=0;persist();update('Leitura concluída.');options.onComplete?.();return;}
        index++;persist();update();
@@ -59,9 +69,9 @@
    }
    controls.querySelector('[data-action="play"]').onclick=play;
    controls.querySelector('[data-action="stop"]').onclick=pause;
-   for(const [action,delta] of [['prev',-1],['next',1]])controls.querySelector(`[data-action="${action}"]`).onclick=()=>{stop();completed=false;index=Math.min(list.length-1,Math.max(0,index+delta));persist();update();notifyPart();};
+   for(const [action,delta] of [['prev',-1],['next',1]])controls.querySelector(`[data-action="${action}"]`).onclick=()=>{const was=playing&&!blocked&&!pausedInPlace;stop();completed=false;index=Math.min(list.length-1,Math.max(0,index+delta));persist();update();if(was)play();else notifyPart();};
    select.onchange=()=>{stop();selected=select.value;put(MODE_KEY,selected);update('Voz alterada. Retome a leitura.');};
-   active={box,full,profile,controls,stop,dispose,play,parts:list.length};update();if(options.autoplay!==false)play();else notifyPart();return active;
+   active={box,full,profile,controls,stop,dispose,play,pause,step:d=>controls.querySelector(`[data-action="${d<0?'prev':'next'}"]`).onclick(),isPlaying:()=>playing,parts:list.length};update();if(options.autoplay!==false)play();else notifyPart();return active;
  };
 })();
 
