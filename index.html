@@ -15,7 +15,7 @@
 :root{
   font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   --navy:#071225;--navy2:#10213c;--green:#56d43d;--green2:#2f9e44;
-  --bg:#eef2f6;--card:#fff;--muted:#667085;--line:#d0d5dd;--soft:#f8fafc;
+  --bg:#eef2f6;--card:#fff;--muted:#54677a;--line:#d0d5dd;--soft:#f8fafc;
   --shadow:0 8px 24px rgba(15,23,42,.07);
   color:#101828;background:var(--bg)
 }
@@ -36,7 +36,7 @@ button{font:inherit}.app{min-height:100vh}main{padding-bottom:92px}
 .block-list{display:grid;gap:13px}.block-card{position:relative;overflow:hidden}.block-card:after{content:"";position:absolute;width:95px;height:95px;border-radius:50%;background:rgba(86,212,61,.08);right:-34px;top:-34px}.block-head{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center}.block-icon{width:52px;height:52px;border-radius:15px;background:#0f2749;color:#fff;display:grid;place-items:center;font-size:1.3rem}.block-card h3{margin:0;font-size:1.04rem}.block-card p{margin:5px 0 0;font-size:.84rem;color:var(--muted);line-height:1.4}.badge{position:relative;z-index:1;background:#e9f7e7;color:#247533;border-radius:999px;padding:7px 9px;font-size:.7rem;font-weight:850}
 .progress-track{height:9px;background:#dfe7ef;border-radius:999px;overflow:hidden;margin:14px 0 12px}.progress-fill{height:100%;background:linear-gradient(90deg,#2d8d3d,var(--green));border-radius:999px}
 .card{margin-bottom:14px}.card h2,.card h3{line-height:1.4}.card h3{font-size:1.22rem;margin:8px 0 13px}
-.lesson-list{display:grid;gap:10px}.lesson{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;background:#fff;border:1px solid #e4e7ec;border-radius:15px;padding:12px;text-align:left;width:100%}.lesson-num{width:40px;height:40px;border-radius:12px;background:#eef5ee;color:#267536;display:grid;place-items:center;font-weight:900}.lesson strong,.lesson small{display:block;text-align:left}.lesson small{margin-top:3px;color:var(--muted)}.lesson-status{font-size:.78rem;color:#667085}.lesson.done{border-color:#70bd7b;background:#f5fcf4}.lesson.done .lesson-num{background:#319444;color:#fff}
+.lesson-list{display:grid;gap:10px}.lesson{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;background:#fff;border:1px solid #e4e7ec;border-radius:15px;padding:12px;text-align:left;width:100%}.lesson-num{width:40px;height:40px;border-radius:12px;background:#eef5ee;color:#267536;display:grid;place-items:center;font-weight:900}.lesson strong,.lesson small{display:block;text-align:left}.lesson small{margin-top:3px;color:var(--muted)}.lesson-status{font-size:.78rem;color:#54677a}.lesson.done{border-color:#70bd7b;background:#f5fcf4}.lesson.done .lesson-num{background:#319444;color:#fff}
 .chips{display:flex;gap:8px;overflow:auto;margin:14px 0}.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:10px 14px;white-space:nowrap;font-weight:780}.chip.active{background:#0d1f38;color:#fff;border-color:#0d1f38}
 .content-box{background:#f7f9fc;border-left:4px solid #3b9b4b;padding:14px;border-radius:10px;line-height:1.62}.warning{background:#fff7e8;border-left-color:#d68910}.english{background:#edf8ec;color:#235f2e}
 .structure{display:grid;gap:9px}.structure div{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;background:#f8fafc;border-radius:14px;padding:11px}.structure b{width:34px;height:34px;border-radius:50%;background:#0f2749;color:#fff;display:grid;place-items:center}.structure strong,.structure small{display:block}.structure small{color:var(--muted);margin-top:3px}
@@ -116,7 +116,7 @@ button{font:inherit}.app{min-height:100vh}main{padding-bottom:92px}
 .lesson-feedback-grid div{background:#fff;border:1px solid #e4e7ec;border-radius:12px;padding:10px;text-align:center}
 .lesson-feedback-grid strong,.lesson-feedback-grid small{display:block}
 .lesson-feedback-grid strong{font-size:1.15rem;color:#0f2749}
-.lesson-feedback-grid small{font-size:.68rem;color:#667085;margin-top:3px}
+.lesson-feedback-grid small{font-size:.68rem;color:#54677a;margin-top:3px}
 
 
 .beginner-progress{display:flex;align-items:center;gap:10px;margin:12px 0}
@@ -127,7 +127,7 @@ button{font:inherit}.app{min-height:100vh}main{padding-bottom:92px}
 .vocab-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .vocab-card{border:1px solid #d8dee8;border-radius:15px;padding:12px;background:#f8fafc;text-align:left}
 .vocab-card strong{display:block;font-size:1.1rem;color:#0f2749}
-.vocab-card small{display:block;color:#667085;margin-top:3px}
+.vocab-card small{display:block;color:#54677a;margin-top:3px}
 .vocab-card .pronounce{color:#247533;font-weight:850;margin-top:6px}
 .beginner-phrase{font-size:1.65rem;line-height:1.4;font-weight:900;color:#0f2749;margin:8px 0}
 .beginner-translation{font-size:1rem;color:#475467;margin:0 0 10px}
@@ -151,27 +151,27 @@ button{font:inherit}.app{min-height:100vh}main{padding-bottom:92px}
 .mastery-grid div{background:#f8fafc;border-radius:12px;padding:10px;text-align:center}
 .mastery-grid strong,.mastery-grid small{display:block}
 .mastery-grid strong{font-size:1.15rem;color:#0f2749}
-.mastery-grid small{font-size:.67rem;color:#667085;margin-top:3px}
+.mastery-grid small{font-size:.67rem;color:#54677a;margin-top:3px}
 @media(min-width:760px){.vocab-grid{grid-template-columns:repeat(3,1fr)}}
 
 
 .daily-summary{background:linear-gradient(145deg,#0f2749,#194878);color:#fff;border-radius:20px;padding:18px;box-shadow:var(--shadow)}
 .daily-summary small{color:#d5e1ef}.daily-summary h3{font-size:1.25rem;margin:7px 0}.daily-summary p{color:#e7eef7;line-height:1.5}
 .daily-meta{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.daily-meta span{background:rgba(255,255,255,.12);padding:7px 10px;border-radius:999px;font-size:.7rem;font-weight:850}
-.xp-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.xp-box{background:#f8fafc;border:1px solid #e4e7ec;border-radius:14px;padding:12px;text-align:center}.xp-box strong,.xp-box small{display:block}.xp-box strong{font-size:1.25rem;color:#0f2749}.xp-box small{font-size:.68rem;color:#667085;margin-top:3px}
+.xp-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.xp-box{background:#f8fafc;border:1px solid #e4e7ec;border-radius:14px;padding:12px;text-align:center}.xp-box strong,.xp-box small{display:block}.xp-box strong{font-size:1.25rem;color:#0f2749}.xp-box small{font-size:.68rem;color:#54677a;margin-top:3px}
 .level-roadmap{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.level-roadmap button{border:1px solid #d5dce7;background:#fff;border-radius:14px;padding:12px 6px;font-weight:850;color:#475467}.level-roadmap button.active{background:#0f2749;color:#fff;border-color:#0f2749}.level-roadmap button.recommended:after{content:"Sugerido";display:block;color:#319444;font-size:.6rem;margin-top:5px}.level-roadmap button.active.recommended:after{color:#bde9c3}
 .level-panel.hidden{display:none}.level-intro{background:#eef4ff;border-left:4px solid #275b99;border-radius:14px;padding:14px;line-height:1.5}
 .choice-grid{display:grid;gap:9px}.choice-btn{border:1px solid #d3dae5;background:#fff;border-radius:14px;padding:13px;text-align:left;font-weight:800;color:#0f2749}.choice-btn.correct{background:#e9f7e7;border-color:#78c684;color:#247533}.choice-btn.wrong{background:#fff0f0;border-color:#f0a19b;color:#b42318}
 .simulation-card{background:#fff;border:1px solid #e4e7ec;border-radius:18px;padding:16px;box-shadow:var(--shadow);margin-bottom:12px}.simulation-card h3{margin:7px 0}.simulation-card p{color:#475467;line-height:1.5}
 .ai-action{background:linear-gradient(145deg,#f0f5ff,#fafcff);border:1px solid #c8d8f3;border-radius:16px;padding:14px}.ai-action strong{color:#244f83}.ai-result{background:#eef4ff;border:1px solid #c4d4ee;border-radius:14px;padding:14px;line-height:1.58;white-space:pre-wrap}
 .daily-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}.option-check{border:1px solid #d8dee8;background:#fff;border-radius:13px;padding:11px;text-align:left;font-weight:800;color:#344054}.option-check.active{background:#e9f7e7;border-color:#78c684;color:#247533}
-.day-plan-list{display:grid;gap:10px}.day-task{display:grid;grid-template-columns:44px 1fr auto;gap:11px;align-items:center;background:#fff;border:1px solid #e4e7ec;border-radius:16px;padding:13px}.day-task.done{background:#eef9ed;border-color:#87c990}.day-task .period{width:44px;height:44px;border-radius:13px;background:#0f2749;color:#fff;display:grid;place-items:center;font-size:1.1rem}.day-task strong,.day-task small{display:block}.day-task small{color:#667085;margin-top:4px;line-height:1.35}.day-task .check{border:1px solid #cbd5e1;background:#fff;border-radius:11px;padding:8px;font-weight:900}.day-task.done .check{background:#319444;color:#fff;border-color:#319444}
+.day-plan-list{display:grid;gap:10px}.day-task{display:grid;grid-template-columns:44px 1fr auto;gap:11px;align-items:center;background:#fff;border:1px solid #e4e7ec;border-radius:16px;padding:13px}.day-task.done{background:#eef9ed;border-color:#87c990}.day-task .period{width:44px;height:44px;border-radius:13px;background:#0f2749;color:#fff;display:grid;place-items:center;font-size:1.1rem}.day-task strong,.day-task small{display:block}.day-task small{color:#54677a;margin-top:4px;line-height:1.35}.day-task .check{border:1px solid #cbd5e1;background:#fff;border-radius:11px;padding:8px;font-weight:900}.day-task.done .check{background:#319444;color:#fff;border-color:#319444}
 .journal-grid{display:grid;gap:10px}.journal-note{background:#fff;border:1px solid #e4e7ec;border-radius:16px;padding:14px}.journal-note textarea{width:100%;min-height:86px;border:1px solid #d8dee8;border-radius:13px;padding:12px;font:inherit;resize:vertical}
-.metric-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.metric{background:#f8fafc;border:1px solid #e4e7ec;border-radius:13px;padding:10px;text-align:center}.metric strong,.metric small{display:block}.metric strong{font-size:1.2rem;color:#0f2749}.metric small{font-size:.66rem;color:#667085;margin-top:3px}
+.metric-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.metric{background:#f8fafc;border:1px solid #e4e7ec;border-radius:13px;padding:10px;text-align:center}.metric strong,.metric small{display:block}.metric strong{font-size:1.2rem;color:#0f2749}.metric small{font-size:.66rem;color:#54677a;margin-top:3px}
 .role-tabs{display:flex;gap:8px;overflow:auto;margin:10px 0}.role-tab{white-space:nowrap;border:1px solid #d3dae5;background:#fff;border-radius:999px;padding:9px 12px;font-weight:850}.role-tab.active{background:#0f2749;color:#fff;border-color:#0f2749}
 .principle-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.principle{border:1px solid #d8dee8;background:#fff;border-radius:13px;padding:11px;text-align:left;font-weight:800}.principle.active{background:#e9f7e7;border-color:#78c684;color:#247533}
 .test-banner{background:#fff7e8;border:1px solid #f0cb8a;border-radius:15px;padding:13px;color:#8a5400;line-height:1.5}
-.activity-list{display:grid;gap:8px}.activity{background:#f8fafc;border-radius:13px;padding:11px;border-left:4px solid #319444}.activity strong,.activity small{display:block}.activity small{color:#667085;margin-top:4px}
+.activity-list{display:grid;gap:8px}.activity{background:#f8fafc;border-radius:13px;padding:11px;border-left:4px solid #319444}.activity strong,.activity small{display:block}.activity small{color:#54677a;margin-top:4px}
 @media(min-width:760px){.daily-options{grid-template-columns:repeat(4,1fr)}.journal-grid{grid-template-columns:1fr 1fr}.metric-grid{grid-template-columns:repeat(4,1fr)}.principle-grid{grid-template-columns:repeat(3,1fr)}}
 
 
@@ -192,15 +192,15 @@ button{font:inherit}.app{min-height:100vh}main{padding-bottom:92px}
 .scenario-help{background:#eef4ff;border-left:4px solid #275b99;border-radius:14px;padding:13px;line-height:1.5;color:#344054}
 .interview-local-score{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
 .interview-local-score div{background:#fff;border:1px solid #d8dee8;border-radius:12px;padding:9px;text-align:center}
-.interview-local-score strong,.interview-local-score small{display:block}.interview-local-score small{font-size:.65rem;color:#667085;margin-top:3px}
+.interview-local-score strong,.interview-local-score small{display:block}.interview-local-score small{font-size:.65rem;color:#54677a;margin-top:3px}
 .principle-section{margin-top:14px}.principle-section h3{font-size:.92rem;margin:0 0 8px;color:#344054}
 .principle-card{border:1px solid #d8dee8;background:#fff;border-radius:14px;padding:12px;text-align:left;color:#344054}
-.principle-card strong,.principle-card small{display:block}.principle-card small{color:#667085;margin-top:4px;line-height:1.4}
+.principle-card strong,.principle-card small{display:block}.principle-card small{color:#54677a;margin-top:4px;line-height:1.4}
 .principle-card.active{background:#e9f7e7;border-color:#78c684;color:#247533}.principle-card.active small{color:#397845}
 .selected-principles{background:#f8fafc;border:1px solid #e4e7ec;border-radius:14px;padding:12px;line-height:1.5;margin-top:10px}
 .game-guide-steps{display:grid;gap:8px;margin:10px 0}.game-guide-step{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start}.game-guide-step b{width:30px;height:30px;border-radius:50%;background:#0f2749;color:#fff;display:grid;place-items:center}.game-guide-step p{margin:0;color:#475467;line-height:1.45}
 .inline-result{background:#f8fafc;border:1px solid #e4e7ec;border-radius:14px;padding:12px;line-height:1.55;margin-top:10px}
-.diagnostic-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.diagnostic-item{background:#f8fafc;border:1px solid #e4e7ec;border-radius:13px;padding:10px}.diagnostic-item strong,.diagnostic-item small{display:block}.diagnostic-item small{color:#667085;margin-top:3px}
+.diagnostic-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.diagnostic-item{background:#f8fafc;border:1px solid #e4e7ec;border-radius:13px;padding:10px}.diagnostic-item strong,.diagnostic-item small{display:block}.diagnostic-item small{color:#54677a;margin-top:3px}
 @media(min-width:760px){.interview-controls{grid-template-columns:2fr 1fr}.voice-capture-overlay{align-items:center}.diagnostic-grid{grid-template-columns:repeat(4,1fr)}}
 
 @media(min-width:760px){.hub-grid{grid-template-columns:1fr 1fr}.library-grid{grid-template-columns:1fr 1fr}.day-grid{grid-template-columns:repeat(3,1fr)}}
@@ -208,32 +208,33 @@ button{font:inherit}.app{min-height:100vh}main{padding-bottom:92px}
 @media(min-width:760px){.quick-grid{grid-template-columns:repeat(4,1fr)}.block-list{grid-template-columns:1fr 1fr}.stats{grid-template-columns:repeat(4,1fr)}}
 </style>
 <link rel="stylesheet" href="/studio.css">
-<link rel="stylesheet" href="/coachday.css?v=40">
-<link rel="stylesheet" href="/coachprep.css?v=46">
+<link rel="stylesheet" href="/coachday.css?v=6620">
+<link rel="stylesheet" href="/coachprep.css?v=6620">
 <link rel="stylesheet" href="/mentor-v52.css?v=522">
-<link rel="stylesheet" href="/dashboard-v51.css?v=51">
+<link rel="stylesheet" href="/dashboard-v51.css?v=6620">
 <link rel="stylesheet" href="/languages-v50.css?v=50">
-<link rel="stylesheet" href="/ui-v52.css?v=522">
+<link rel="stylesheet" href="/ui-v52.css?v=6620">
 <link rel="stylesheet" href="/mobile-v522.css?v=522">
 <link rel="stylesheet" href="/pro-v53.css?v=531">
-<link rel="stylesheet" href="/session-v54.css?v=6400">
-<link rel="stylesheet" href="/central-v55.css?v=550">
-<link rel="stylesheet" href="/conversation-merge-v56.css?v=5100">
-<link rel="stylesheet" href="/competitions-v58.css?v=5100">
-<link rel="stylesheet" href="/market-v511.css?v=5110">
+<link rel="stylesheet" href="/session-v54.css?v=6620">
+<link rel="stylesheet" href="/central-v55.css?v=6620">
+<link rel="stylesheet" href="/conversation-merge-v56.css?v=6620">
+<link rel="stylesheet" href="/competitions-v58.css?v=6620">
+<link rel="stylesheet" href="/market-v511.css?v=6620">
 <link rel="stylesheet" href="/news-nav-v5111.css?v=5113">
-<link rel="stylesheet" href="/growth-v55.css?v=5141">
+<link rel="stylesheet" href="/growth-v55.css?v=6620">
 <link rel="stylesheet" href="/staged-response-v5115.css?v=5115">
 <link rel="stylesheet" href="/coach-dialogue-stages-v5116.css?v=5116">
 <link rel="stylesheet" href="/study-v56.css?v=5100">
 <link rel="stylesheet" href="/reader-unified-v512.css?v=5120">
 <link rel="stylesheet" href="/dashboard-mentor-v513.css?v=5130">
+<link rel="stylesheet" href="/prime-theme-v662.css?v=6620">
 <link rel="stylesheet" href="/prime-news-v516.css?v=6400">
 <link rel="stylesheet" href="/prime-media-v517.css?v=6400">
 <link rel="stylesheet" href="/prime-ui-v600.css?v=6000">
-<link rel="stylesheet" href="/prime-daily-v610.css?v=6400">
-<link rel="stylesheet" href="/prime-knowledge-v620.css?v=6200">
-<link rel="stylesheet" href="/prime-personal-v630.css?v=6400">
+<link rel="stylesheet" href="/prime-daily-v610.css?v=6620">
+<link rel="stylesheet" href="/prime-knowledge-v620.css?v=6620">
+<link rel="stylesheet" href="/prime-personal-v630.css?v=6620">
 </head>
 <body>
 <div class="app">
@@ -421,9 +422,9 @@ button{font:inherit}.app{min-height:100vh}main{padding-bottom:92px}
       <h3>＋ Tarefa rápida</h3>
       <p class="sub">Adicione só o que realmente merece atenção hoje. Rotinas podem se repetir automaticamente.</p>
       <div class="dashboard-form">
-        <div class="dashboard-form-actions"><input id="dashboardTaskTitle" placeholder="Ex.: preparar conversa com o capitão"><button class="outline" onclick="dashboardVoiceTask()">🎙</button></div>
-        <div class="dashboard-form-row"><input id="dashboardTaskTime" type="time"><select id="dashboardTaskCategory"><option>Trabalho</option><option>Treino</option><option>Jogador</option><option>Estudo</option><option>Idioma</option><option>Pessoal</option></select></div>
-        <div class="dashboard-form-row"><select id="dashboardTaskPriority"><option value="normal">Prioridade normal</option><option value="high">Alta prioridade</option><option value="low">Pode esperar</option></select><select id="dashboardTaskRepeat"><option value="none">Só hoje</option><option value="weekdays">Segunda a sexta</option><option value="daily">Todos os dias</option></select></div>
+        <div class="dashboard-form-actions"><input id="dashboardTaskTitle" aria-label="Título da tarefa" placeholder="Ex.: preparar conversa com o capitão"><button class="outline" onclick="dashboardVoiceTask()">🎙</button></div>
+        <div class="dashboard-form-row"><input id="dashboardTaskTime" aria-label="Horário da tarefa" type="time"><select id="dashboardTaskCategory" aria-label="Categoria"><option>Trabalho</option><option>Treino</option><option>Jogador</option><option>Estudo</option><option>Idioma</option><option>Pessoal</option></select></div>
+        <div class="dashboard-form-row"><select id="dashboardTaskPriority" aria-label="Prioridade"><option value="normal">Prioridade normal</option><option value="high">Alta prioridade</option><option value="low">Pode esperar</option></select><select id="dashboardTaskRepeat" aria-label="Repetição"><option value="none">Só hoje</option><option value="weekdays">Segunda a sexta</option><option value="daily">Todos os dias</option></select></div>
         <button class="primary" onclick="dashboardAddTask()">Adicionar ao dia</button>
       </div>
     </article>
@@ -443,7 +444,7 @@ button{font:inherit}.app{min-height:100vh}main{padding-bottom:92px}
     <article class="dashboard-card">
       <h3>📝 Nota rápida</h3>
       <p class="sub">Uma ideia, uma conversa para lembrar ou algo que aconteceu. Depois ela pode virar tarefa.</p>
-      <div class="dashboard-form-actions"><input id="dashboardQuickNote" class="dashboard-note-input" placeholder="Ex.: falar amanhã com o lateral"><button class="outline" onclick="dashboardVoiceNote()">🎙</button></div>
+      <div class="dashboard-form-actions"><input id="dashboardQuickNote" aria-label="Nota rápida" class="dashboard-note-input" placeholder="Ex.: falar amanhã com o lateral"><button class="outline" onclick="dashboardVoiceNote()">🎙</button></div>
       <button class="secondary" style="margin-top:9px" onclick="dashboardAddNote()">Salvar nota</button>
       <div id="dashboardNotes" class="dashboard-task-list" style="margin-top:10px"></div>
     </article>
@@ -860,7 +861,7 @@ button{font:inherit}.app{min-height:100vh}main{padding-bottom:92px}
     <button id="lessonMicBtn" class="primary" onclick="startLessonDictation()">🎙 Falar pelo microfone</button>
     <div id="lessonMicStatus" class="lesson-mic-status">Microfone pronto. Toque no botão e comece a falar.</div>
     <br>
-    <textarea id="lessonTranscript" class="text-input" placeholder="Sua resposta aparecerá aqui. Também é possível digitar ou corrigir o texto."></textarea>
+    <textarea id="lessonTranscript" aria-label="Sua resposta" class="text-input" placeholder="Sua resposta aparecerá aqui. Também é possível digitar ou corrigir o texto."></textarea>
     <div class="mentor-actions" style="margin-top:10px">
       <button class="secondary" onclick="listenLessonResponse()">🔊 Ouvir minha resposta</button>
       <button class="primary" onclick="evaluateLessonResponse()">Analisar resposta</button>
@@ -2374,12 +2375,12 @@ button{font:inherit}.app{min-height:100vh}main{padding-bottom:92px}
     <h3>Jogadores, comissão, diretoria e contatos importantes</h3>
     <p class="intro">O histórico do Mentor pode alimentar esta área sem transformar o CoachVoice em um CRM pesado.</p>
     <div class="today52-people-tools">
-      <input id="today52PersonName" placeholder="Nome">
-      <input id="today52PersonRole" placeholder="Função / relação">
-      <textarea id="today52PersonNotes" placeholder="Observação curta"></textarea>
+      <input id="today52PersonName" aria-label="Nome da pessoa" placeholder="Nome">
+      <input id="today52PersonRole" aria-label="Função ou relação" placeholder="Função / relação">
+      <textarea id="today52PersonNotes" aria-label="Observação sobre a pessoa" placeholder="Observação curta"></textarea>
       <button class="secondary" onclick="today52AddPerson()">Adicionar pessoa</button>
     </div>
-    <input id="today52PeopleSearch" class="select-field" placeholder="Buscar pessoa..." oninput="today52FilterPeople(this.value)">
+    <input id="today52PeopleSearch" aria-label="Buscar pessoa" class="select-field" placeholder="Buscar pessoa..." oninput="today52FilterPeople(this.value)">
     <div id="today52PeopleList" class="today52-person-list" style="margin-top:10px"></div>
   </article>
 
@@ -2621,7 +2622,7 @@ button{font:inherit}.app{min-height:100vh}main{padding-bottom:92px}
         <div class="study56-hero">
           <span>SITUAÇÃO REAL</span>
           <h3>O que está acontecendo?</h3>
-          <textarea id="study56Situation" maxlength="2400" placeholder="Ex.: Meu camisa 10 perdeu espaço, está insatisfeito e procurou um dirigente. Quero conversar com ele sem perder autoridade nem fechar a porta."></textarea>
+          <textarea id="study56Situation" aria-label="Situação para estudar" maxlength="2400" placeholder="Ex.: Meu camisa 10 perdeu espaço, está insatisfeito e procurou um dirigente. Quero conversar com ele sem perder autoridade nem fechar a porta."></textarea>
           <div class="study56-topic-chips">
             <button onclick="study56Preset('lideranca')">Liderança</button>
             <button onclick="study56Preset('jogador')">Jogador insatisfeito</button>
@@ -2696,7 +2697,7 @@ button{font:inherit}.app{min-height:100vh}main{padding-bottom:92px}
           <div><strong>13</strong><span>prioridade A</span></div>
           <div><strong>3</strong><span>pendentes</span></div>
         </div>
-        <input id="study56LibrarySearch" placeholder="Buscar livro, autor ou tema..." oninput="study56RenderLibrary(this.value)">
+        <input id="study56LibrarySearch" aria-label="Buscar na biblioteca" placeholder="Buscar livro, autor ou tema..." oninput="study56RenderLibrary(this.value)">
         <div id="study56LibraryList" class="study56-library-list"></div>
         <details class="study56-source-note-panel">
           <summary>Adicionar trecho/nota verificada de um livro</summary>
@@ -2756,7 +2757,7 @@ button{font:inherit}.app{min-height:100vh}main{padding-bottom:92px}
     <button data-feedback="Tela confusa">🧭 Tela confusa</button>
     <button data-feedback="Precisa melhorar">🛠 Precisa melhorar</button>
   </div>
-  <textarea id="feedbackNote" placeholder="Escreva sua sugestão..."></textarea>
+  <textarea id="feedbackNote" aria-label="Seu comentário" placeholder="Escreva sua sugestão..."></textarea>
   <button class="primary" onclick="saveFeedback()">Salvar avaliação</button>
   <br><br>
   <button class="secondary" onclick="closeFeedback()">Fechar</button>
@@ -4854,7 +4855,7 @@ checkTechnicalEnvironment();
 <script src="/mentor-v52.js?v=5112"></script>
 <script src="/dashboard-v51.js?v=51"></script>
 <script src="/languages-v50.js?v=50"></script>
-<script src="/today-v52.js?v=522"></script>
+<script src="/today-v52.js?v=6620"></script>
 <script src="/pro-v53.js?v=540"></script>
 <script src="/session-v54.js?v=6600"></script>
 <script src="/central-v55.js?v=5170"></script>
@@ -4873,23 +4874,23 @@ if ('serviceWorker' in navigator) {
 <script src="/staged-response-v5115.js?v=5140"></script>
 <script src="/coach-dialogue-stages-v5116.js?v=5116"></script>
 <script src="/growth-v55.js?v=6320"></script>
-<script src="/study-library-private-v510.js?v=5100"></script>
-<script src="/study-v56.js?v=6320"></script>
+<script src="/study-library-private-v510.js?v=6620"></script>
+<script src="/study-v56.js?v=6620"></script>
 <script src="/prime-context-v515.js?v=5150"></script>
 <script src="/dashboard-mentor-v513.js?v=5170"></script>
 <script src="/prime-news-topics.js?v=5160"></script>
 <script src="/prime-news-v516.js?v=6600"></script>
 <script src="/prime-media-v517.js?v=6600"></script>
-<script src="/prime-ui-v600.js?v=6600"></script>
-<script src="/prime-daily-v610.js?v=6600"></script>
-<script src="/prime-knowledge-v620.js?v=6320"></script>
-<script src="/prime-personal-v630.js?v=6400"></script>
+<script src="/prime-ui-v600.js?v=6620"></script>
+<script src="/prime-daily-v610.js?v=6620"></script>
+<script src="/prime-knowledge-v620.js?v=6620"></script>
+<script src="/prime-personal-v630.js?v=6620"></script>
 <link rel="stylesheet" href="/prime-intelligence-v650.css?v=6600">
 <script src="/prime-intelligence-v650.js?v=6600"></script>
-<link rel="stylesheet" href="/prime-central-v660.css?v=6600">
-<script src="/prime-central-v660.js?v=6600"></script>
-<link rel="stylesheet" href="/prime-navigation-v661.css?v=6610">
-<script src="/prime-navigation-v661.js?v=6610"></script>
+<link rel="stylesheet" href="/prime-central-v660.css?v=6620">
+<script src="/prime-central-v660.js?v=6620"></script>
+<link rel="stylesheet" href="/prime-navigation-v661.css?v=6620">
+<script src="/prime-navigation-v661.js?v=6620"></script>
 </body>
 </html>
 

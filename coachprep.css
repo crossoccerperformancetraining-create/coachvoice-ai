@@ -43,7 +43,7 @@
   width:30px;height:30px;border-radius:9px;background:#0f315c;color:#fff;
   display:grid;place-items:center
 }
-.coachprep-step strong,.coachprep-step small{display:block}.coachprep-step small{color:#667085;margin-top:3px}
+.coachprep-step strong,.coachprep-step small{display:block}.coachprep-step small{color:#54677a;margin-top:3px}
 .coachprep-prompt,.coachprep-scenario{
   background:#eef4ff;border:1px solid #a9c2e3;border-radius:15px;padding:13px;line-height:1.55;color:#244f83
 }
@@ -61,14 +61,14 @@
   background:#f8fafc;border:1px solid #e4e7ec;border-radius:13px;padding:12px;text-align:center
 }
 .coachprep-routine strong,.coachprep-routine small{display:block}
-.coachprep-routine strong{font-size:1.2rem;color:#0f315c}.coachprep-routine small{color:#667085;margin-top:3px}
+.coachprep-routine strong{font-size:1.2rem;color:#0f315c}.coachprep-routine small{color:#54677a;margin-top:3px}
 .coachprep-plan-list{display:grid;gap:10px}
 .coachprep-week-card{
   background:#fff;border:1px solid #dbe3ee;border-radius:17px;padding:14px;box-shadow:var(--shadow)
 }
 .coachprep-week-card.current{border:2px solid #319444}
 .coachprep-week-head{display:flex;align-items:flex-start;justify-content:space-between;gap:9px}
-.coachprep-week-head h3{margin:0}.coachprep-week-head small{color:#667085}
+.coachprep-week-head h3{margin:0}.coachprep-week-head small{color:#54677a}
 .coachprep-week-pill{
   background:#eef4ff;color:#244f83;border-radius:999px;padding:6px 9px;font-size:.65rem;font-weight:900
 }
@@ -83,7 +83,7 @@
   display:grid;place-items:center;margin-bottom:6px
 }
 .coachprep-framework strong,.coachprep-framework small{display:block}
-.coachprep-framework small{color:#667085;margin-top:4px;line-height:1.35}
+.coachprep-framework small{color:#54677a;margin-top:4px;line-height:1.35}
 .coachprep-code-list{display:grid;gap:8px}
 .coachprep-code-row{
   display:grid;grid-template-columns:38px 1fr auto;gap:8px;align-items:center;
@@ -113,13 +113,13 @@
   background:#f8fafc;border:1px solid #e4e7ec;border-radius:13px;padding:11px;text-align:center
 }
 .coachprep-stat strong,.coachprep-stat small{display:block}
-.coachprep-stat strong{font-size:1.25rem;color:#0f315c}.coachprep-stat small{font-size:.68rem;color:#667085;margin-top:3px}
+.coachprep-stat strong{font-size:1.25rem;color:#0f315c}.coachprep-stat small{font-size:.68rem;color:#54677a;margin-top:3px}
 .coachprep-pattern-list,.coachprep-history-list{display:grid;gap:8px}
 .coachprep-pattern,.coachprep-history{
   background:#fff;border:1px solid #e4e7ec;border-radius:14px;padding:11px
 }
 .coachprep-pattern strong,.coachprep-pattern small,.coachprep-history strong,.coachprep-history small{display:block}
-.coachprep-pattern small,.coachprep-history small{color:#667085;margin-top:4px;line-height:1.4}
+.coachprep-pattern small,.coachprep-history small{color:#54677a;margin-top:4px;line-height:1.4}
 .coachprep-section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .coachprep-home-card{
   background:linear-gradient(145deg,#f0f6ff,#fff);border:1px solid #afc8e8;
