@@ -1,4 +1,4 @@
-/* PRIME 6.6.4 — uma única arquitetura de navegação, somente interface.
+/* PRIME 6.6.5 — uma única arquitetura de navegação, somente interface.
    Mantém as rotas, ouvintes, chaves de armazenamento e ações dos módulos. */
 (() => {
  'use strict';
@@ -146,10 +146,10 @@
    drawerMenu=document.createElement('nav');drawerMenu.className='cv661-drawer-menu';drawerMenu.setAttribute('aria-label','Menu completo');
    drawerMenu.innerHTML=groups.map((g,i)=>'<details '+(i===0?'open':'')+'><summary>'+icon(g.icon)+'<span>'+g.title+'</span>'+icon('chevron')+'</summary><div class="cv661-drawer-links">'+g.items.map(x=>entry(x,'drawer-link cv661-drawer-link')).join('')+'</div></details>').join('');
    scroll.prepend(drawerMenu);
-   const brand=document.querySelector('.pro-brand');if(brand){brand.querySelector('strong').textContent='CoachVoice PRIME';brand.querySelector('small').textContent='6.6.4 · ESTÚDIO DO TREINADOR';const close=document.createElement('button');close.type='button';close.className='cv661-drawer-close';close.dataset.cv661='close';close.setAttribute('aria-label','Fechar menu');close.innerHTML=icon('close');brand.append(close);}
+   const brand=document.querySelector('.pro-brand');if(brand){brand.querySelector('strong').textContent='CoachVoice PRIME';brand.querySelector('small').textContent='6.6.5 · ESTÚDIO DO TREINADOR';const close=document.createElement('button');close.type='button';close.className='cv661-drawer-close';close.dataset.cv661='close';close.setAttribute('aria-label','Fechar menu');close.innerHTML=icon('close');brand.append(close);}
    const menu=document.querySelector('.topbar > button[aria-label="Abrir menu"]');if(menu)menu.innerHTML=icon('menu');
    const subtitle=$('topSubtitle');if(subtitle)subtitle.setAttribute('aria-live','polite');
-   const brandh=document.querySelector('.topbar .brand h1');if(brandh)brandh.innerHTML='CoachVoice <span>PRIME</span> <small class="cv6-version">6.6.4</small>';
+   const brandh=document.querySelector('.topbar .brand h1');if(brandh)brandh.innerHTML='CoachVoice <span>PRIME</span> <small class="cv6-version">6.6.5</small>';
    const oldFooter=document.querySelector('.drawer-footer');if(oldFooter)oldFooter.classList.add('cv661-legacy-menu');
    ['prime-games66','prime-news','prime-coffee','prime-media','competitions','market'].forEach(id=>{const p=$(id);if(!p)return;const bar=document.createElement('nav');bar.className='cv661-football-nav';bar.setAttribute('aria-label','Áreas de futebol e mídia');bar.innerHTML=football.map(x=>entry(x,'cv661-football-button')).join('');p.prepend(bar);});
    enhanceHome();enhanceLocalTabs();window.cv6ApplyTheme?.();

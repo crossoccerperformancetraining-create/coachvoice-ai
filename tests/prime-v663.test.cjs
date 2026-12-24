@@ -45,3 +45,9 @@ test('podcast em blocos curtos, sem perder texto, com vozes alternadas',()=>{
  assert.equal(o.segmentVoices.slice(0,3).join(),'male,female,male');
 });
 test('boletim do mercado usa o leitor em partes, nunca um pedido único',()=>{const s=read('market-v511.js');assert.match(s,/cvUnifiedRead\('',\{[^}]*segments/);assert.doesNotMatch(s,/mentor531PlayAudio/);});
+test('motivo da falha da IA continua visível durante a voz do aparelho',async()=>{
+ const seen=[];const {win,box}=reader({mentor531PlayAudio:async()=>{throw Object.assign(Error('x'),{code:'missing_gemini_api_key'});},coach5112Voice:{canSpeak:()=>true,stop(){},speak:async(t,o)=>{o.onStatus('Voz do iPhone reproduzindo…');seen.push(win.st?.device);return 'completed';}}});
+ win.cvReaderState=s=>{if(s)win.st=s;};let status='';const q=box;
+ await new Promise(r=>win.cvUnifiedRead('',{container:q,segments:['a'],onComplete:r}));
+ assert.deepEqual(seen,[true]);assert.match(read('reader-unified-v512.js'),/sem a chave do Gemini/);
+});

@@ -5,3 +5,7 @@
 - Podcast: roteiros divididos em blocos, com duas vozes alternadas (mesma opção do jornal).
 - TV: "Continuar assistindo" no topo, filtro "Só em português", aviso de canal parado e vídeos antes dos painéis. As Séries PRIME ficam em Podcast IA.
 - APIs do servidor, rotas e chaves de armazenamento não mudaram.
+
+## 6.6.5
+- A leitura mostra por que a voz de IA falhou (por exemplo, endereço sem a chave) e lembra do modo Silencioso ao usar a voz do aparelho.
+- A voz do aparelho não anuncia mais sessão de mídia na tela de bloqueio.

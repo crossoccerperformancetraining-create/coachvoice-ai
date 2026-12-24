@@ -30,7 +30,8 @@ function draw(){
 function lockScreen(){
  const m=navigator.mediaSession;if(!m)return;
  try{
-  if(!state||state.completed){m.playbackState='none';return;}
+  // A voz do aparelho não passa pelo reprodutor de mídia; anunciar uma sessão poderia disputar o som.
+  if(!state||state.completed||state.device){m.playbackState='none';m.metadata=null;return;}
   m.metadata=new MediaMetadata({title:state.part||titleOf(state),artist:'CoachVoice PRIME',album:titleOf(state),artwork:[{src:'/icon-512.png',sizes:'512x512',type:'image/png'}]});
   m.playbackState=state.playing?'playing':'paused';
   const set=(n,f)=>{try{m.setActionHandler(n,f);}catch{}};
