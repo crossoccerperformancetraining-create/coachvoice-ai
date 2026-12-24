@@ -22,7 +22,7 @@
  window.mentor531PrefetchAudio=(text,options={})=>{
    const value=String(text||'').trim();if(!value||value.length>3000||pending.size)return;
    const [voice,language,profile]=settings(options),id=JSON.stringify([voice,language,profile,value]);if(cache.has(id))return;
-   const task=(async()=>{const request=new AbortController(),timeout=setTimeout(()=>request.abort(),52000);
+   const task=(async()=>{const request=new AbortController(),timeout=setTimeout(()=>request.abort(),20000);
      try{const r=await fetch('/api/mentor-voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:value,voice,language,profile}),signal:request.signal});if(!r.ok)return;const blob=await r.blob();if(blob.size&&/^audio\//.test(blob.type))remember(id,blob);}
      catch{}finally{clearTimeout(timeout);pending.delete(id);}})();
    pending.set(id,task);return task;
@@ -41,9 +41,10 @@
      if(url){cache.delete(id);cache.set(id,url);}else{
        notify('Gerando voz '+(voice==='male'?'masculina':voice==='female'?'feminina':'selecionada')+'…');
        const request=new AbortController();controller=request;
-       const timeout=setTimeout(()=>request.abort(),52000);
+       const timeout=setTimeout(()=>request.abort(),options.timeout||52000);
        let response;
        try{response=await fetch('/api/mentor-voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:value,voice,language,profile}),signal:request.signal});}
+       catch(e){if(e?.name==='AbortError'&&thisTurn===sequence){const slow=Error('A voz de IA demorou demais para responder.');slow.code='timeout';throw slow;}throw e;}
        finally{clearTimeout(timeout);}
        if(!response.ok){const data=await response.json().catch(()=>({}));const error=Error(data.error||'Falha do Gemini TTS ('+response.status+').');error.status=response.status;error.code=data.code||String(response.status);throw error;}
        const blob=await response.blob();if(thisTurn!==sequence)return;

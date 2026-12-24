@@ -38,15 +38,24 @@ function lockScreen(){
   set('previoustrack',state.index?()=>state?.api?.step(-1):null);set('nexttrack',state.index<state.total-1?()=>state?.api?.step(1):null);
  }catch{}
 }
+// Divide um roteiro em blocos de fala e alterna as vozes; a escolha é a mesma do jornal.
+window.cvPodcastOptions=(title,script,options={})=>{
+ const blocks=[];for(const p of String(script||'').split(/\n+/).map(x=>x.replace(/[*#_]{1,3}/g,'').trim()).filter(Boolean)){const last=blocks.at(-1);if(last&&last.length+p.length<620)blocks[blocks.length-1]=last+'\n'+p;else blocks.push(p);}
+ const segments=[title+'.'+(blocks.length?'\n'+blocks.shift():''),...blocks];let duo=true;try{duo=JSON.parse(localStorage.getItem('cv663-duo')??'true')!==false;}catch{}
+ return {language:'pt-BR',profile:'podcast',title,segments,segmentVoices:duo?segments.map((_,i)=>i%2?'female':'male'):undefined,...options};
+};
+window.cvMiniDismiss=()=>{dismissed=true;draw();};
 window.cvReaderState=next=>{
  const same=next&&state&&next.controls===state.controls;
  // A primeira notificação ocorre antes de o leitor existir; mantemos o controle já conhecido.
  state=next?{...next,api:next.api||(same?state.api:null),started:next.playing||next.paused||(same&&state.started)}:null;
  if(state?.playing)dismissed=false;watch(state?.controls||null);draw();lockScreen();
 };
+// TV: os vídeos vêm primeiro; séries ficam em Podcast IA e o histórico completo no fim da página.
+function arrangeTV(){const p=document.getElementById('prime-media'),s=document.getElementById('cv62-media'),studio=document.getElementById('cv517-studio'),hub=document.getElementById('cv66-media-hub');if(!p)return;if(s&&studio&&s.parentElement!==studio)studio.append(s);if(hub&&p.lastElementChild!==hub)p.append(hub);}
 function start(){
- build();
- const go=window.go;window.go=function(id){const r=go.apply(this,arguments);if(PRACTICE.has(id))window.cvUnifiedStop?.();draw();return r;};
+ build();arrangeTV();
+ const go=window.go;window.go=function(id){const r=go.apply(this,arguments);if(id==='prime-media')arrangeTV();if(PRACTICE.has(id))window.cvUnifiedStop?.();draw();return r;};
  const open=window.coach54OpenSession;if(open)window.coach54OpenSession=function(){window.cvUnifiedStop?.();return open.apply(this,arguments);};
  const media=navigator.mediaDevices;if(media?.getUserMedia){const get=media.getUserMedia.bind(media);media.getUserMedia=c=>{window.cvUnifiedStop?.();return get(c);};}
 }

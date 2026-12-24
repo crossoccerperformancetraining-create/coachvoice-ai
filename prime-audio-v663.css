@@ -36,3 +36,8 @@ body:has(dialog[open]) #cv663-mini,.growth55-modal-open #cv663-mini,.drawer-open
 .cv6-dark .cv516-tags span{background:#1f3f4d!important;color:#a5e0c8!important}
 .cv516-intel a{min-height:44px!important}
 .cv61-news-actions button{min-height:44px}
+#cv664-resume{margin:0 0 18px}#cv664-resume h3{margin:4px 0 8px;font-size:17px}
+#cv664-resume button{display:block;width:100%;min-height:56px;margin:0 0 8px;padding:10px 14px;text-align:left;border:1px solid #d1dee5;border-left:4px solid #35a978;border-radius:12px;background:#fff;color:#183149;font:inherit}
+#cv664-resume strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:15px;line-height:1.35}
+#cv664-resume small{display:block;margin-top:3px;font-size:13px;color:#54677a}
+.cv6-dark #cv664-resume button{background:#1b3850;border-color:#46627b;border-left-color:#e7c784;color:#f3f7fb}.cv6-dark #cv664-resume small{color:#c0d0de}

@@ -31,3 +31,17 @@ test('títulos sem a fonte repetida; datas faladas de forma natural',()=>{
  assert.equal(n.merge([row('O Diário Interativo Online','O Diário Interativo','https://a.com/3')]).length,0);
  assert.match(n.spokenDate(new Date().toISOString()),/^hoje, às \d+ horas/);
 });
+test('voz do aparelho bloqueada: o próximo toque não volta à IA indisponível',async()=>{
+ let ai=0,ok=false;const {win,box}=reader({mentor531PlayAudio:async()=>{ai++;throw Error('Limite');},coach5112Voice:{canSpeak:()=>true,stop(){},speak:async()=>ok?'completed':'blocked'}});
+ const r=await win.cvUnifiedRead('',{container:box,segments:['a','b'],autoplay:false});const again=r?.play||win.cvUnifiedToggle;
+ win.cvReaderState=s=>{if(s?.api)win.api=s.api;};
+ const second=await win.cvUnifiedRead('',{container:box,segments:['a','b']});await new Promise(r=>setTimeout(r,20));
+ assert.equal(ai,1);ok=true;await win.api.play();assert.equal(ai,1);
+});
+test('podcast em blocos curtos, sem perder texto, com vozes alternadas',()=>{
+ const ctx={document:{readyState:'loading'},localStorage:{getItem:()=>null},addEventListener(){}};ctx.window=ctx;vm.runInNewContext(read('prime-audio-v663.js'),ctx);
+ const script=Array.from({length:12},(_,i)=>`Parágrafo ${i} `+'treino '.repeat(35)).join('\n\n');const o=ctx.cvPodcastOptions('Título',script);
+ assert.ok(o.segments.length>3&&o.segments.every(x=>x.length<900));for(let i=0;i<12;i++)assert.equal(o.segments.join('\n').split(`Parágrafo ${i} `).length,2);
+ assert.equal(o.segmentVoices.slice(0,3).join(),'male,female,male');
+});
+test('boletim do mercado usa o leitor em partes, nunca um pedido único',()=>{const s=read('market-v511.js');assert.match(s,/cvUnifiedRead\('',\{[^}]*segments/);assert.doesNotMatch(s,/mentor531PlayAudio/);});
