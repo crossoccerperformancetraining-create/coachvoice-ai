@@ -1,0 +1,7 @@
+/* PRIME 6.9.2 — player dentro da tela, aviso de vídeo bloqueado e lembrete que fecha */
+.cv517-page #cv517-player iframe{display:block;margin-inline:auto;max-width:max(calc((100vh - 350px)*16/9),min(100%,420px));max-width:max(calc((100dvh - 350px)*16/9),min(100%,420px))}
+.cv692-off{display:grid;gap:10px;justify-items:center;text-align:center;padding:26px 16px;border-radius:14px;background:#0a1826;color:#fff}.cv692-off p{margin:0;color:#d5e0ea}
+.cv517-page .cv692-off a{display:inline-grid;place-items:center;min-height:50px;padding:0 22px;border-radius:14px;background:#b3202a;color:#fff!important;font-weight:750;text-decoration:none}
+.cv517-page #cv517-player .cv692-link{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;font-weight:500!important;display:block;width:fit-content;min-height:44px;line-height:44px;margin:4px auto 0;font-size:14px;color:inherit;text-decoration:underline}
+.cv64-routine-notice .cv692-x{min-width:44px;min-height:44px}
+.cv691 li.cv691-day{text-transform:none}.cv691 li.cv691-day::first-letter{text-transform:uppercase}

@@ -396,6 +396,14 @@
       "use": "@vercel/static"
     },
     {
+      "src": "prime-embed-v692.js",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "prime-embed-v692.css",
+      "use": "@vercel/static"
+    },
+    {
       "src": "prime-tv-v670.js",
       "use": "@vercel/static"
     },
@@ -406,7 +414,7 @@
   ],
   "routes": [
     {
-      "src": "^/prime-(?:navigation-v661|theme-v662|audio-v663|tv-v670|panorama-v690|live-v691)\\.(js|css)$",
+      "src": "^/prime-(?:navigation-v661|theme-v662|audio-v663|tv-v670|panorama-v690|live-v691|embed-v692)\\.(js|css)$",
       "headers": {
         "Cache-Control": "public, max-age=0, must-revalidate"
       },
