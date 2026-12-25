@@ -196,6 +196,10 @@
       "use": "@vercel/static"
     },
     {
+      "src": "prime-media-seed.json",
+      "use": "@vercel/static"
+    },
+    {
       "src": "prime-media-v517.css",
       "use": "@vercel/static"
     },
@@ -374,11 +378,19 @@
     {
       "src": "prime-audio-v663.css",
       "use": "@vercel/static"
+    },
+    {
+      "src": "prime-tv-v670.js",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "prime-tv-v670.css",
+      "use": "@vercel/static"
     }
   ],
   "routes": [
     {
-      "src": "^/prime-(?:navigation-v661|theme-v662|audio-v663)\\.(js|css)$",
+      "src": "^/prime-(?:navigation-v661|theme-v662|audio-v663|tv-v670)\\.(js|css)$",
       "headers": {
         "Cache-Control": "public, max-age=0, must-revalidate"
       },
@@ -796,6 +808,10 @@
     {
       "src": "^/data/prime\\-media\\-channels\\.json$",
       "dest": "/prime-media-channels.json"
+    },
+    {
+      "src": "^/data/prime\\-media\\-seed\\.json$",
+      "dest": "/prime-media-seed.json"
     },
     {
       "src": "^/data/prime\\-news\\-topics\\.json$",

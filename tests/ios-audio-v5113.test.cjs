@@ -33,7 +33,7 @@ test('exibe opção ouvir mesmo se o Safari concluir sem som perceptível',()=>{
 test('diagnóstico disponível, teste de som local e nenhum envio automático de logs',()=>{
  const script=text('audio-diagnostico-v5113.js'),html=text('index.html'),sw=text('sw.js');
  for(const name of ['cv5113TestSound','cv5113TestSpeech','cv5113TestGemini','cv5113Copy'])assert.ok(script.includes(name));
- assert.ok(script.includes('audio-teste-v5113.wav'));assert.ok(html.includes('/audio-diagnostico-v5113.js?v=5113'));
+ assert.ok(script.includes('audio-teste-v5113.wav'));assert.ok(html.includes('/audio-diagnostico-v5113.js?v=6700'));
  assert.ok(sw.includes("'/audio-teste-v5113.wav'"));
  assert.equal(fs.readFileSync(path.join(root,'audio-teste-v5113.wav')).toString('ascii',0,4),'RIFF');
  assert.ok(!script.includes("fetch('/api/diagnostic"));

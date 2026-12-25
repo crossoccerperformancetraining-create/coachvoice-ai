@@ -14,6 +14,14 @@
      out.push(remaining.slice(0,cut).trim());remaining=remaining.slice(cut).trim();}
    if(remaining)out.push(remaining);return out;
  }
+ // O iPhone só libera som iniciado no toque, e a voz de IA demora alguns segundos. Por isso usamos um único
+ // reprodutor e o liberamos com um trecho mudo no próprio toque; depois ele pode trocar de áudio sozinho.
+ let shared=null,silentUrl='',unlocked=false;
+ const sharedPlayer=()=>shared||(shared=new Audio());
+ const silence=()=>{if(silentUrl)return silentUrl;const n=2400,b=new Uint8Array(44+n).fill(128),v=new DataView(b.buffer),t=(o,s)=>[...s].forEach((c,i)=>b[o+i]=c.charCodeAt(0));t(0,'RIFF');v.setUint32(4,36+n,true);t(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);t(36,'data');v.setUint32(40,n,true);return silentUrl=URL.createObjectURL(new Blob([b],{type:'audio/wav'}));};
+ const unlock=()=>{if(unlocked)return;try{const p=sharedPlayer();if(!p.paused&&p.src)return;p.src=silence();const r=p.play();r?.then?.(()=>{unlocked=true;window.coach5113Diagnostics?.record?.('som-liberado');},e=>{if(e?.name==='NotAllowedError')window.coach5113Diagnostics?.record?.('som-nao-liberado',e.name);else unlocked=true;});}catch{}};
+ window.cvAudioUnlock=unlock;
+ globalThis.document?.addEventListener?.('click',e=>{const b=e.isTrusted&&e.target?.closest?.('button,[role=button]');if(b&&/ouvir|escutar|iniciar jornal|jornal \+|tocar|▷|▶|🔊/i.test((b.textContent||'')+' '+(b.getAttribute('aria-label')||''))&&!/assistir/i.test(b.textContent||''))unlock();},true);
  window.cvUnifiedReaderInternals={chunks,keyFor};
  window.cvUnifiedStop=()=>active?.stop();
  // Ao trocar de aba, a leitura em andamento continua no mini player; as demais são encerradas.
@@ -28,8 +36,8 @@
    const position=POS_KEY+':'+keyFor(full),positionV2=position+(segments?.length?':studio-v1':':v513');
    const notifyPart=()=>{try{options.onPart?.(partSegments[index]??index,index,list.length);}catch{}};
    let fallback=false,keepDevice=false,lastFailure='',pausedInPlace=false,mediaStarted=false;let index=Math.max(0,Math.min(Number(get(positionV2,0))||0,list.length-1)),completed=false,playing=false,epoch=0,settle=null,blocked=false,selected=get(MODE_KEY,'gemini');
-   const player=options.player||new Audio();player.preload='auto';player.controls=true;
-   const controls=document.createElement('div');controls.className='cv512-reader-controls';controls.innerHTML=`<div class="cv512-reader-buttons"><button type="button" data-action="play">▶ Ouvir</button><button type="button" data-action="prev">‹ Anterior</button><button type="button" data-action="next">Próxima ›</button><button type="button" data-action="stop">■ Pausar</button></div><label>Voz <select data-action="mode"><option value="gemini">Voz de IA · Gemini</option><option value="device">Voz do aparelho</option></select></label><label>Velocidade <select data-action="speed" aria-label="Velocidade"><option value="0.85">0,85×</option><option value="0.92">0,9×</option><option value="1">1×</option><option value="1.15">1,15×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select></label><progress max="${list.length}" value="${index}" aria-label="Progresso da leitura"></progress><p data-status role="status"></p>`;
+   const player=options.player||sharedPlayer();player.preload='auto';player.controls=true;
+   const controls=document.createElement('div');controls.className='cv512-reader-controls';controls.innerHTML=`<div class="cv512-reader-buttons"><button type="button" data-action="play">▶ Ouvir</button><button type="button" data-action="prev">‹ Anterior</button><button type="button" data-action="next">Próxima ›</button><button type="button" data-action="stop">■ Pausar</button></div><label>Voz <select data-action="mode"><option value="gemini">Voz de IA · Gemini</option><option value="device">Voz do aparelho</option></select></label><label>Velocidade <select data-action="speed" aria-label="Velocidade"><option value="0.85">0,85×</option><option value="0.92">0,9×</option><option value="1">1×</option><option value="1.15">1,15×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select></label><progress max="${list.length}" value="${index}" aria-label="Progresso da leitura"></progress><p data-status role="status"></p><button type="button" class="cv670-help" data-action="help">Sem som? Testar o iPhone</button>`;
    const select=controls.querySelector('[data-action="mode"]');select.value=selected;
    // Velocidade para qualquer leitura; jornal e textos guardam preferências separadas.
    const RATES=[.85,.92,1,1.15,1.25,1.5],RATE_KEY=segments?.length?'cv512-studio-rate':'cv512-reading-rate';let studioRate=Number(get(RATE_KEY,''));
@@ -47,29 +55,32 @@
    async function part(turn){
      notifyPart();
      if(selected==='device'||fallback){
-       if(window.coach5112Voice?.canSpeak?.())return window.coach5112Voice.speak(list[index],{lang:options.language||'pt-BR',rate:studioRate*.95,onStatus:m=>{if(turn===epoch)update((fallback&&lastFailure?lastFailure+' ':'')+m+' Sem som? Desative o modo Silencioso do iPhone e aumente o volume.');}});
+       if(window.coach5112Voice?.canSpeak?.())return window.coach5112Voice.speak(list[index],{lang:options.language||'pt-BR',rate:studioRate*.95,onStatus:m=>{if(turn===epoch)update((fallback&&lastFailure?lastFailure+' ':'')+m+' Sem som? Desative o modo Silencioso e aumente o volume.');}});
        return new Promise(resolve=>{if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return resolve('error');settle=resolve;const u=new SpeechSynthesisUtterance(list[index]);u.lang=options.language||'pt-BR';u.rate=.95*studioRate;u.onend=()=>resolve('completed');u.onerror=()=>resolve('error');window.speechSynthesis.speak(u);});
      }
      if(!window.mentor531PlayAudio)return 'error';
      return new Promise(resolve=>{let done=false;const finish=result=>{if(done)return;done=true;resolve(result);};settle=finish;
-       window.mentor531PlayAudio(list[index],{timeout:22000,player,box:controls,language:options.language||'pt-BR',profile,voice:options.segmentVoices?.[partSegments[index]??index],onStatus:m=>{if(turn===epoch)update(`Parte ${index+1}/${list.length} · ${m}`);},onStart:()=>{if(turn===epoch){blocked=false;pausedInPlace=false;mediaStarted=true;player.playbackRate=studioRate;update();if(index+1<list.length)window.mentor531PrefetchAudio?.(list[index+1],{language:options.language||'pt-BR',profile,voice:options.segmentVoices?.[partSegments[index+1]??index+1]});}},onEnded:()=>finish('completed'),onError:()=>finish('error'),onCancelled:()=>{if(turn!==epoch)return;epoch++;playing=false;blocked=false;pausedInPlace=false;mediaStarted=false;settle=null;persist();update('Pausada: outro áudio começou.');finish('cancelled');},onBlocked:()=>{if(turn===epoch){blocked=true;player.hidden=false;update('Safari bloqueou o início. Toque em Liberar áudio para continuar esta parte.');}}}).catch(e=>{if(turn===epoch)lastFailure=e?.code==='missing_gemini_api_key'?'Voz de IA desligada: este endereço está sem a chave do Gemini.':e?.message||'Voz de IA indisponível.';finish('error');});
+       window.mentor531PlayAudio(list[index],{timeout:22000,player,box:controls,language:options.language||'pt-BR',profile,voice:options.segmentVoices?.[partSegments[index]??index],onStatus:m=>{if(turn===epoch)update(`Parte ${index+1}/${list.length} · ${m}`);},onStart:()=>{if(turn===epoch){blocked=false;pausedInPlace=false;mediaStarted=true;player.playbackRate=studioRate;update();if(index+1<list.length)window.mentor531PrefetchAudio?.(list[index+1],{language:options.language||'pt-BR',profile,voice:options.segmentVoices?.[partSegments[index+1]??index+1]});}},onEnded:()=>finish('completed'),onError:()=>finish('error'),onCancelled:()=>{if(turn!==epoch)return;epoch++;playing=false;blocked=false;pausedInPlace=false;mediaStarted=false;settle=null;persist();update('Pausada: outro áudio começou.');finish('cancelled');},onBlocked:()=>{if(turn===epoch){blocked=true;player.hidden=false;update('Safari bloqueou o início. Toque em Liberar áudio para continuar esta parte.');}}}).catch(e=>{if(turn===epoch)lastFailure=e?.code==='missing_gemini_api_key'?'Voz de IA desligada: este endereço está sem a chave do Gemini.':e?.message||'Voz de IA indisponível.';finish(e?.status===429?'limit':'error');});
      });
    }
    async function play(){
      if(playing){if(blocked||pausedInPlace){try{await player.play();}catch{update('Toque novamente para liberar o áudio.');}}return;}
      if(completed){index=0;completed=false;persist();}
-     lastFailure='';if(!keepDevice)fallback=false;keepDevice=false;playing=true;const turn=++epoch;update();
+     lastFailure='';if(!keepDevice)fallback=false;keepDevice=false;playing=true;let limitTries=0;const turn=++epoch;update();
      while(turn===epoch&&index<list.length){const result=await part(turn);if(turn!==epoch)return;settle=null;blocked=false;pausedInPlace=false;mediaStarted=false;
+       // Limite de uso da voz de IA: aguarda e repete a mesma parte antes de trocar de voz.
+       if(result==='limit'&&limitTries<2){limitTries++;const wait=limitTries===1?15:25;await new Promise(done=>{settle=()=>{clearInterval(tick);done();};let left=wait;const show=()=>update(`A voz de IA atingiu o limite de uso. Nova tentativa em ${left} s…`);show();const tick=setInterval(()=>{if(--left<=0||turn!==epoch){clearInterval(tick);done();}else show();},1000);});if(turn!==epoch)return;settle=null;continue;}
        // Se a voz de IA falhar, a leitura segue com a voz do aparelho em vez de parar.
-       if(result==='error'&&selected==='gemini'&&!fallback&&window.coach5112Voice?.canSpeak?.()){fallback=true;update('Voz de IA indisponível agora. Continuando com a voz do aparelho.');continue;}
+       if((result==='error'||result==='limit')&&selected==='gemini'&&!fallback&&window.coach5112Voice?.canSpeak?.()){fallback=true;update('Voz de IA indisponível agora. Continuando com a voz do aparelho.');continue;}
        if(result!=='completed'){playing=false;persist();
          // O iPhone pode exigir um toque para liberar a voz do aparelho: o próximo toque já usa essa voz.
          if(fallback&&result==='blocked'){keepDevice=true;update('A voz de IA está indisponível. Toque em ▶ para ouvir com a voz do aparelho.');return;}
          update((lastFailure?lastFailure+' ':'')+'Áudio interrompido nesta parte. Retome ou altere a voz.');return;}
        if(index===list.length-1){completed=true;playing=false;index=0;persist();update('Leitura concluída.');options.onComplete?.();return;}
-       index++;persist();update();
+       index++;limitTries=0;persist();update();
      }
    }
+   const help=controls.querySelector('[data-action="help"]');if(help)help.onclick=()=>window.cvAudioHelp?.();
    controls.querySelector('[data-action="play"]').onclick=play;
    controls.querySelector('[data-action="stop"]').onclick=pause;
    for(const [action,delta] of [['prev',-1],['next',1]])controls.querySelector(`[data-action="${action}"]`).onclick=()=>{const was=playing&&!blocked&&!pausedInPlace;stop();completed=false;index=Math.min(list.length-1,Math.max(0,index+delta));persist();update();if(was)play();else notifyPart();};
