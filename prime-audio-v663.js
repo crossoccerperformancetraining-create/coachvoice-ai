@@ -20,7 +20,7 @@ function toggle(){if(!state?.api)return;dismissed=false;state.playing?state.api.
 function watch(controls){if(watched===controls)return;watched=controls;observer?.disconnect();seen=false;if(!controls||!window.IntersectionObserver)return;observer=new IntersectionObserver(e=>{seen=e.at(-1).isIntersecting;draw();},{threshold:.4});observer.observe(controls);}
 function draw(){
  if(!bar)return;const live=state&&(state.playing||state.paused||state.started)&&!state.completed&&!dismissed&&pageOf(state.box)&&!PRACTICE.has(document.querySelector('.page.active')?.id);
- bar.hidden=!live||seen;document.body.classList.toggle('cv663-has-mini',!bar.hidden);if(!live)return;
+ bar.hidden=!live||seen||Boolean(window.cvPanorama?.visible?.());document.body.classList.toggle('cv663-has-mini',!bar.hidden);if(!live)return;
  el('open').querySelector('strong').textContent=state.part||titleOf(state);
  el('open').querySelector('small').textContent=(state.part?titleOf(state)+' · ':'')+(state.total>1?(state.index+1)+' de '+state.total:state.playing?'Tocando':'Pausado');
  el('toggle').innerHTML=svg(state.playing?'pause':'play');el('toggle').setAttribute('aria-label',state.playing?'Pausar':'Continuar');
@@ -45,7 +45,7 @@ window.cvPodcastOptions=(title,script,options={})=>{
  const segments=[title+'.'+(blocks.length?'\n'+blocks.shift():''),...blocks];let duo=true;try{duo=JSON.parse(localStorage.getItem('cv663-duo')??'true')!==false;}catch{}
  return {language:'pt-BR',profile:'podcast',title,segments,segmentVoices:duo?segments.map((_,i)=>i%2?'female':'male'):undefined,...options};
 };
-window.cvMiniDismiss=()=>{dismissed=true;draw();};
+window.cvMiniRefresh=()=>draw();window.cvMiniDismiss=()=>{dismissed=true;draw();};
 window.cvReaderState=next=>{
  const same=next&&state&&next.controls===state.controls;
  // A primeira notificação ocorre antes de o leitor existir; mantemos o controle já conhecido.
