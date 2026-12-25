@@ -21,5 +21,5 @@ test('estado sem resultado não recebe placar fictício',async()=>{
 });
 test('assets, backup and edition completion wired',()=>{
  const sw=fs.readFileSync('sw.js','utf8'),html=fs.readFileSync('index.html','utf8'),today=fs.readFileSync('today-v52.js','utf8');
- assert.match(sw,/coachvoice-v6\.[6-9]\.\d+/);assert.match(sw,/prime-central-v660\.js/);assert.match(html,/prime-central-v660\.js/);assert.match(today,/\^cv\\d/);assert.match(fs.readFileSync('prime-daily-v610.js','utf8'),/cv66MarkRoutine/);
+ assert.match(sw,/coachvoice-v6\.\d+\.\d+/);assert.match(sw,/prime-central-v660\.js/);assert.match(html,/prime-central-v660\.js/);assert.match(today,/\^cv\\d/);assert.match(fs.readFileSync('prime-daily-v610.js','utf8'),/cv66MarkRoutine/);
 });

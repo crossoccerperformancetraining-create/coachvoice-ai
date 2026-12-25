@@ -22,7 +22,7 @@ const minuteOfDay=(now=new Date())=>{const p=Object.fromEntries(new Intl.DateTim
 const current=(now=new Date())=>{const m=minuteOfDay(now);let i=0;GRADE.forEach((g,k)=>{if(mins(g.at)<=m)i=k;});return i;};
 const isMarket=n=>/mercado|refor[cç]|contrat|transfer|negocia|proposta|renova|sa[ií]da|acerto|interessad/i.test(n.title);
 function gradeHTML(){const i=current(),g=GRADE[i],n=GRADE[(i+1)%GRADE.length];
- return `<section class="cv690-now"><small><b>NO AR</b> ${esc(g.at)} às ${esc(n.at)}</small><strong>${esc(g.name)}</strong><p>${esc(g.about)}</p><button class="cv680-on" data-grade="${i}">▶ Ligar a TV</button><p class="cv690-nextup">Depois, às ${esc(n.at)}: ${esc(n.name)}</p><details class="cv690-grade"><summary>Ver a grade do dia</summary><ol>${GRADE.map((x,k)=>`<li${k===i?' aria-current="true"':''}><button data-grade="${k}"><time>${esc(x.at)}</time><span>${esc(x.name)}<small>${esc(x.about)}</small></span><em>▶</em></button></li>`).join('')}</ol></details></section>`;}
+ return `<section class="cv690-now"><small><b>NO AR</b> ${esc(g.at)} às ${esc(n.at)}</small><strong>${esc(g.name)}</strong><p>${esc(g.about)}</p><button class="cv680-on" data-tvset>▶ Ligar a TV<small>Todos os canais com controle remoto</small></button><button class="cv6100-news" data-grade="${i}">${g.slot?'Assistir ao telejornal':'Assistir a este programa'}</button><p class="cv690-nextup">Depois, às ${esc(n.at)}: ${esc(n.name)}</p><details class="cv690-grade"><summary>Ver a grade do dia</summary><ol>${GRADE.map((x,k)=>`<li${k===i?' aria-current="true"':''}><button data-grade="${k}"><time>${esc(x.at)}</time><span>${esc(x.name)}<small>${esc(x.about)}</small></span><em>▶</em></button></li>`).join('')}</ol></details></section>`;}
 let starting=false;
 async function start(i){const g=GRADE[i];if(!g)return;
  if(!g.slot)return window.cvTVQueue?.(g.name,g.ids,g.market?isMarket:null);
@@ -41,14 +41,14 @@ function anchorSVG(who){const p=PEOPLE[who];return `<svg class="cv690-person" vi
  <path d="M102 88c-1 8-5 13-4 15 2 3 7 3 9 1" fill="none" stroke="${p.shade}" stroke-width="2.6" stroke-linecap="round"/>
  <g class="cv690-mouth"><ellipse cx="102" cy="117" rx="11" ry="1.6" fill="#5a1f1f"/><path d="M91 117q11 5 22 0" fill="none" stroke="${who==='female'?'#a83a44':'#8f4a3c'}" stroke-width="2.8" stroke-linecap="round"/></g></g></svg>`;}
 const EDITORIAS=[['ecus','EC União Suzano'],['a4','Paulista A4'],['grupo2','Futebol paulista'],['mercado','Mercado da bola'],['tecnicos','Treinadores'],['seriea','Brasileirão'],['serieb','Série B'],['europa','Futebol internacional'],['brasil','Futebol brasileiro']];
-const editoria=seg=>{if(seg.type!=='news')return {headlines:'Manchetes',opening:'Abertura',comment:'Comentário · IA',closing:'Encerramento'}[seg.type]||'Panorama';const t=(seg.item?.topics||[]).filter(x=>x!=='ecus'||/suzano|ecus/i.test(seg.item.title));return (EDITORIAS.find(e=>t.includes(e[0]))||[0,'Futebol'])[1];};
-const speaker=(seg,duo)=>duo&&(seg.type==='comment'||seg.type==='news'&&seg.number%2===0)?'female':'male';
+const editoria=seg=>{if(seg.type!=='news')return {live:'Hoje ao vivo',headlines:'Manchetes',opening:'Abertura',comment:'Comentário · IA',closing:'Encerramento'}[seg.type]||'Panorama';const t=(seg.item?.topics||[]).filter(x=>x!=='ecus'||/suzano|ecus/i.test(seg.item.title));return (EDITORIAS.find(e=>t.includes(e[0]))||[0,'Futebol'])[1];};
+const speaker=(seg,duo)=>duo&&(seg.type==='comment'||seg.type==='live'||seg.type==='news'&&seg.number%2===0)?'female':'male';
 const solo=()=>get('coachvoice-voice')==='female'?'female':'male';
 let set=null,shown='',envelope=null,envUrl='',timer=0,full=false,wasVisible=false;
 const PERIOD={Manhã:'Manhã',Tarde:'Tarde',Noite:'Noite',Plantão:'Plantão'};
 function stage(el,seg,index,total,b,duo){
  const n=seg.item,who=duo?speaker(seg,true):solo(),img=/^https:/.test(n?.imageUrl||'')?n.imageUrl:'';
- const line=((b?.items||[]).map(x=>x.title).join('  •  ')||'CoachVoice PRIME  •  Panorama CoachVoice')+'  •  ',title=n?.title||{headlines:'As manchetes desta edição',opening:'Está no ar o Panorama CoachVoice',closing:'Até a próxima edição',comment:'O que isso muda para o treinador'}[seg.type]||'Panorama CoachVoice';
+ const line=((b?.items||[]).map(x=>x.title).join('  •  ')||'CoachVoice PRIME  •  Panorama CoachVoice')+'  •  ',title=n?.title||{live:'Futebol ao vivo na CoachVoice TV',headlines:'As manchetes desta edição',opening:'Está no ar o Panorama CoachVoice',closing:'Até a próxima edição',comment:'O que isso muda para o treinador'}[seg.type]||'Panorama CoachVoice';
  el.classList.add('cv690');el.querySelector('figure')?.remove();
  set=document.createElement('div');set.className='cv690-set';set.dataset.who=who;shown=who;
  set.innerHTML=`<div class="cv690-studio"><div class="cv690-brand"><b>PANORAMA</b><span>COACHVOICE · ${esc((PERIOD[b?.slot]||'Edição').toUpperCase())}</span></div><div class="cv690-screen">${img?`<img src="${esc(img)}" alt="" referrerpolicy="no-referrer">`:''}<span>${esc(editoria(seg))}</span></div><div class="cv690-anchor">${anchorSVG(who)}</div><div class="cv690-desk"><i></i></div><div class="cv690-lower"><b>${esc(editoria(seg))}</b><strong>${esc(title)}</strong><small>${n?esc(n.publisher||'Fonte')+(img?' · imagem da fonte':''):''}</small></div></div>
