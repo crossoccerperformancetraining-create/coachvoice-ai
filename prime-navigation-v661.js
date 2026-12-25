@@ -1,4 +1,4 @@
-/* PRIME 6.7.1 — uma única arquitetura de navegação, somente interface.
+/* PRIME 6.8.0 — uma única arquitetura de navegação, somente interface.
    Mantém as rotas, ouvintes, chaves de armazenamento e ações dos módulos. */
 (() => {
  'use strict';
@@ -45,7 +45,8 @@
  ['prime-games66','football','Jogos','games'],
  ['prime-news','news','News','news'],
  ['prime-coffee','coffee','Jornal','coffee'],
- ['prime-media','headphones','Mídia','media']
+ ['prime-media','tv','TV','tv'],
+ ['prime-media','headphones','Podcast','podcast']
  ];
  const groups=[
  {title:'Rotina',icon:'calendar',items:[main[0],main[1],['prime-day61','clock','Horários e avisos','day61'],['daily','clipboard','Diário e reflexão','daily'],['devotional','heart','Além dos 90 Minutos','dev']]},
@@ -63,17 +64,20 @@
  };
  const areaFor=id=>Object.keys(areaMap).find(k=>areaMap[k].includes(id))||'';
  const footballFor=id=>['competitions'].includes(id)?'prime-games66':id==='market'?'prime-news':football.some(x=>x[0]===id)?id:'';
- const titles={'prime-home':'Hoje','prime-agenda66':'Minha agenda','prime-games66':'Jogos e transmissões','prime-news':'PRIME News','prime-coffee':'Café com Futebol','prime-media':'Podcast e Coaching TV','prime-training':'Formação profissional','prime-academy61':'Football Academy','prime-books61':'PRIME AudioBooks','prime-wisdom61':'Mestres do esporte','prime-method':'Minha metodologia','prime-day61':'Horários e avisos',mentor:'Mentor IA',profile:'Meu CoachVoice',progress:'Minha evolução',competitions:'Competições',market:'Mercado da bola'};
+ const titles={'prime-home':'Hoje','prime-agenda66':'Minha agenda','prime-games66':'Jogos e transmissões','prime-news':'PRIME News','prime-coffee':'Café com Futebol','prime-media':'CoachVoice TV','prime-training':'Formação profissional','prime-academy61':'Football Academy','prime-books61':'PRIME AudioBooks','prime-wisdom61':'Mestres do esporte','prime-method':'Minha metodologia','prime-day61':'Horários e avisos',mentor:'Mentor IA',profile:'Meu CoachVoice',progress:'Minha evolução',competitions:'Competições',market:'Mercado da bola'};
  const entry=([id,i,t,a],cls)=>'<button type="button" class="'+cls+'" data-cv661="'+a+'" data-cv661-page="'+id+'">'+icon(i)+'<span>'+t+'</span></button>';
+ // TV e Podcast compartilham a mesma página; a aba aberta define qual das duas está ativa.
+ const podcastOn=()=>Boolean($('prime-media')?.classList.contains('cv680-podcast'));
+ const rightHalf=b=>b.dataset.cv661Page!=='prime-media'||(b.dataset.cv661==='podcast')===podcastOn();
  let lastRoute='',drawerMenu,nav;
  function displayCurrent(){
    const id=document.querySelector('.page.active')?.id||'prime-home',area=areaFor(id),sub=footballFor(id);
    nav?.querySelectorAll('[data-cv661]').forEach(b=>{const on=b.dataset.cv661===area;b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
-   document.querySelectorAll('.cv661-football-nav button').forEach(b=>{const on=b.dataset.cv661Page===sub;b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+   document.querySelectorAll('.cv661-football-nav button').forEach(b=>{const on=b.dataset.cv661Page===sub&&rightHalf(b);b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
    const mapped=({home:'prime-home',dashboard:'prime-agenda66',conversations:'mentor',english:'languages',spanish:'languages',blockDetail:'prime-training',lessonDetail:'prime-training'})[id]||id;
-   drawerMenu?.querySelectorAll('button[data-cv661-page]').forEach(b=>{const on=b.dataset.cv661Page===mapped&&!['mission','people','search'].includes(b.dataset.cv661);b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+   drawerMenu?.querySelectorAll('button[data-cv661-page]').forEach(b=>{const on=b.dataset.cv661Page===mapped&&rightHalf(b)&&!['mission','people','search'].includes(b.dataset.cv661);b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
    if(id!==lastRoute){drawerMenu?.querySelectorAll('details').forEach(d=>{if(d.querySelector('button.active'))d.open=true;});lastRoute=id;}
-   if(titles[id]&&$('topSubtitle'))$('topSubtitle').textContent=titles[id];
+   if((id==='prime-media'&&podcastOn()?'Podcasts':titles[id])&&$('topSubtitle'))$('topSubtitle').textContent=(id==='prime-media'&&podcastOn()?'Podcasts':titles[id]);
  }
  function activate(key){
    const go=id=>window.go?.(id);
@@ -83,7 +87,7 @@
     case'games':return go('prime-games66');
     case'news':return window.cvPrimeNewsOpen?.();
     case'coffee':return window.cv61Open?.('prime-coffee');
-    case'media':return window.cvPrimeMediaOpen?.();
+    case'media':case'tv':case'podcast':{window.cvPrimeMediaOpen?.();const pod=key==='podcast',cur=document.querySelector('#prime-media [data-tab][aria-pressed="true"]')?.dataset.tab;if(pod!==['studio','research'].includes(cur))document.querySelector('#prime-media [data-tab='+(pod?'studio':'recent')+']')?.click();return;}
     case'mentor':return go('mentor');
     case'training':return go('prime-training');
     case'day61':return window.cv61Open?.('prime-day61');
@@ -125,7 +129,7 @@
  }
  function enhanceLocalTabs(){
    const media=$('prime-media'),news=$('prime-news');
-   const mapMedia={recent:['tv','TV'],following:['star','Seguindo'],channels:['video','Canais'],saved:['bookmark','Salvos'],collections:['folder','Coleções'],studio:['headphones','Podcast IA'],research:['search','Pesquisar']};
+   const mapMedia={recent:['tv','TV'],following:['star','Seguindo'],channels:['video','Canais'],saved:['bookmark','Salvos'],collections:['folder','Coleções'],studio:['headphones','Meus episódios'],research:['search','Pesquisar tema']};
    const mapNews={'for-you':['news','Para você'],live:['football','Ao vivo'],following:['star','Seguindo'],market:['chart','Mercado'],saved:['bookmark','Salvas']};
    for(const [p,sel,map] of [[media,'.cv517-tabs',mapMedia],[news,'.cv516-tabs',mapNews]]){
      const bar=p?.querySelector(sel);if(!bar)continue;bar.classList.add('cv661-local-tabs');bar.querySelectorAll('button[data-tab]').forEach(b=>{const info=map[b.dataset.tab];if(info)buttonIcon(b,...info);});
@@ -146,10 +150,10 @@
    drawerMenu=document.createElement('nav');drawerMenu.className='cv661-drawer-menu';drawerMenu.setAttribute('aria-label','Menu completo');
    drawerMenu.innerHTML=groups.map((g,i)=>'<details '+(i===0?'open':'')+'><summary>'+icon(g.icon)+'<span>'+g.title+'</span>'+icon('chevron')+'</summary><div class="cv661-drawer-links">'+g.items.map(x=>entry(x,'drawer-link cv661-drawer-link')).join('')+'</div></details>').join('');
    scroll.prepend(drawerMenu);
-   const brand=document.querySelector('.pro-brand');if(brand){brand.querySelector('strong').textContent='CoachVoice PRIME';brand.querySelector('small').textContent='6.7.1 · ESTÚDIO DO TREINADOR';const close=document.createElement('button');close.type='button';close.className='cv661-drawer-close';close.dataset.cv661='close';close.setAttribute('aria-label','Fechar menu');close.innerHTML=icon('close');brand.append(close);}
+   const brand=document.querySelector('.pro-brand');if(brand){brand.querySelector('strong').textContent='CoachVoice PRIME';brand.querySelector('small').textContent='6.8.0 · ESTÚDIO DO TREINADOR';const close=document.createElement('button');close.type='button';close.className='cv661-drawer-close';close.dataset.cv661='close';close.setAttribute('aria-label','Fechar menu');close.innerHTML=icon('close');brand.append(close);}
    const menu=document.querySelector('.topbar > button[aria-label="Abrir menu"]');if(menu)menu.innerHTML=icon('menu');
    const subtitle=$('topSubtitle');if(subtitle)subtitle.setAttribute('aria-live','polite');
-   const brandh=document.querySelector('.topbar .brand h1');if(brandh)brandh.innerHTML='CoachVoice <span>PRIME</span> <small class="cv6-version">6.7.1</small>';
+   const brandh=document.querySelector('.topbar .brand h1');if(brandh)brandh.innerHTML='CoachVoice <span>PRIME</span> <small class="cv6-version">6.8.0</small>';
    const oldFooter=document.querySelector('.drawer-footer');if(oldFooter)oldFooter.classList.add('cv661-legacy-menu');
    ['prime-games66','prime-news','prime-coffee','prime-media','competitions','market'].forEach(id=>{const p=$(id);if(!p)return;const bar=document.createElement('nav');bar.className='cv661-football-nav';bar.setAttribute('aria-label','Áreas de futebol e mídia');bar.innerHTML=football.map(x=>entry(x,'cv661-football-button')).join('');p.prepend(bar);});
    enhanceHome();enhanceLocalTabs();window.cv6ApplyTheme?.();
@@ -161,6 +165,6 @@
    if(drawer){const syncDrawer=()=>{const open=desktop.matches||drawer.classList.contains('open')||document.body.classList.contains('drawer-open');drawerMenu?.toggleAttribute('inert',!open);menu?.setAttribute('aria-expanded',String(open));};new MutationObserver(syncDrawer).observe(drawer,{attributes:true,attributeFilter:['class']});desktop.addEventListener('change',syncDrawer);syncDrawer();}
  }
  // Internals are isolated for route mapping tests only.
- window.cv661NavigationInternals={areaFor,footballFor,main,football,groups};
+ window.cv661Refresh=()=>displayCurrent();window.cv661NavigationInternals={areaFor,footballFor,main,football,groups};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();

@@ -44,3 +44,15 @@
 .cv517-page.cv670-tv-on>*{order:3;max-width:100%}
 .cv517-page.cv670-tv-on>.cv64-domain-nav,.cv517-page.cv670-tv-on>nav{order:0}.cv517-page.cv670-tv-on>#cv517-player,.cv517-page.cv670-tv-on>#cv517-notebox{order:1}.cv517-page.cv670-tv-on>#cv670-tv{order:2}
 .cv517-page .cv517-row strong{flex:1 1 200px;min-width:0}
+/* 6.8.0 — TV e Podcast em abas próprias */
+.cv661-shell .cv661-football-nav{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+#prime-media.cv680-podcast .cv517-tabs button:not([data-tab=studio]):not([data-tab=research]),#prime-media:not(.cv680-podcast) .cv517-tabs :is([data-tab=studio],[data-tab=research]),#prime-media.cv680-podcast :is(.cv517-hero,#cv517-status,#cv66-media-hub){display:none!important}
+.cv680-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}.cv680-head h3{margin:0;min-width:0}
+.cv517-page #cv670-tv .cv680-head button{flex:none;min-height:44px;padding:0 4px!important;color:var(--t-acc)!important;font-size:14px!important;font-weight:700}
+#cv670-tv{--t-acc:#8a5a00}
+.cv6-dark #cv670-tv{--t-acc:#e7c784}
+.cv517-page #cv670-tv .cv680-on,.cv517-page #cv670-tv .cv680-actions button{display:block;width:100%;min-height:52px;margin:6px 0 12px;padding:10px 16px!important;border-radius:14px;background:#1f6f58!important;color:#fff!important;font-size:17px!important;font-weight:750;text-align:center}
+.cv517-page #cv670-tv .cv680-on small{display:block;font-size:12.5px;font-weight:500;color:#fff!important}
+.cv680-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.cv517-page #cv670-tv .cv680-actions button{flex:1 1 160px;width:auto;margin:0}.cv680-actions a{flex:1 1 150px;display:grid;place-items:center;min-height:52px}
+.cv680-zap{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.cv680-zap button{min-height:48px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cv517-page #cv517-player{scroll-margin-top:96px}

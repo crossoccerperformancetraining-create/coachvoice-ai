@@ -1,8 +1,8 @@
 {
   "name": "coachvoice-ai",
   "private": true,
-  "version": "6.7.1",
-  "description": "CoachVoice PRIME 6.7.1 — CoachVoice TV",
+  "version": "6.8.0",
+  "description": "CoachVoice PRIME 6.8.0 — CoachVoice TV",
   "engines": {
     "node": "22.x"
   },
