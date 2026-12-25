@@ -15,14 +15,15 @@ function openOutside(n){if(!off(n))return false;window.open(watchURL(n.id),'_bla
 function panel(host,url,name){host.querySelector('.cv692-off')?.remove();const box=document.createElement('div');box.className='cv692-off';box.setAttribute('role','status');box.innerHTML=`<strong>${esc(name)}</strong><p>O dono deste conteúdo só permite assistir no YouTube.</p><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">▶ Abrir no YouTube</a>`;const f=host.querySelector('iframe');if(f){f.after(box);f.remove();}else host.append(box);}
 function send(a,func,args=[]){try{a.frame.contentWindow?.postMessage(JSON.stringify({event:'command',func,args,id:'cv692',channel:'widget'}),ORIGIN);}catch{}}
 // list: há outros vídeos na sequência; channel: canal ligado; url: endereço para abrir fora do app.
-function attach(host,{id='',channel='',list=false,name='',url=''}={}){const frame=host.querySelector('iframe');if(!frame)return;const a=active={host,frame,id,channel,list,name,url,skips:0,failed:''};
+function attach(host,{id='',channel='',list=false,name='',url='',plain=false,on=null,fail=null,accept=null}={}){const frame=host.querySelector('iframe');if(!frame)return;const a=active={host,frame,id,channel,list,name,url,on,fail,accept,skips:0,failed:''};
  const hello=()=>{if(active!==a||!frame.isConnected)return;try{frame.contentWindow?.postMessage(JSON.stringify({event:'listening',id:'cv692',channel:'widget'}),ORIGIN);}catch{}send(a,'addEventListener',['onError']);};frame.addEventListener('load',()=>{hello();setTimeout(hello,1200);});
- const link=document.createElement('a');link.className='cv692-link';link.target='_blank';link.rel='noopener noreferrer';link.href=url||watchURL(id);link.textContent='Não abriu? Assistir no YouTube ↗';frame.after(link);a.link=link;}
+ const link=document.createElement('a');link.className='cv692-link';link.target='_blank';link.rel='noopener noreferrer';link.href=url||watchURL(id);link.textContent='Não abriu? Assistir no YouTube ↗';if(!plain)frame.after(link);a.link=link;return a;}
 window.addEventListener?.('message',e=>{const a=active;if(!a||e.origin!==ORIGIN||!a.frame.isConnected||e.source!==a.frame.contentWindow)return;let d;try{d=typeof e.data==='string'?JSON.parse(e.data):e.data;}catch{return;}
- const i=d?.info;if(i&&typeof i==='object'){const v=i.videoData?.video_id;if(/^[\w-]{11}$/.test(v||'')){a.id=v;if(!a.url)a.link.href=watchURL(v);}if(i.playerState===1&&a.failed!==a.id){a.skips=0;const c=itemOf(a.id)?.channel||a.channel;if(c&&!(Date.now()-mem.ok[c]<60000)){mem.ok[c]=Date.now();save();}}}
+ const i=d?.info;if(i&&typeof i==='object'){const v=i.videoData?.video_id;if(/^[\w-]{11}$/.test(v||'')&&(!a.accept||a.accept(v))){a.id=v;if(!a.url)a.link.href=watchURL(v);}if(i.playerState===1&&a.failed!==a.id){a.skips=0;const c=itemOf(a.id)?.channel||a.channel;if(c&&!(Date.now()-mem.ok[c]<60000)){mem.ok[c]=Date.now();save();}}a.on?.(i);}
  if(d?.event==='onError'){const code=Number(i);if(![100,101,150].includes(code)||a.id&&a.failed===a.id)return;a.failed=a.id;const c=itemOf(a.id)?.channel||a.channel;if(code!==100&&a.id){mem.ids[a.id]=[Date.now(),c];save();}
+  if(a.fail)return a.fail(a.id);
   if(a.list&&++a.skips<=4&&!(a.channel&&channelOff(a.channel)))return send(a,'nextVideo');
   const url=a.url||watchURL(a.id);active=null;a.link.remove();panel(a.host,url,a.name||itemOf(a.id)?.title||'Vídeo');window.cvTVRender?.(Boolean(document.querySelector('#prime-media.cv670-tv-on')));}
 });
-window.cvEmbed={attach,off,channelOff,allowed,openOutside,panel};
+window.cvEmbed={attach,off,channelOff,allowed,openOutside,panel,send};
 })();

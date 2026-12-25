@@ -77,6 +77,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act=resear
 window.cv66ResumeTV=id=>{const n=find(id);if(!n)return;window.cvPrimeMediaOpen?.();page.querySelector('[data-tab=recent]')?.click();watch(n);};
 window.cv65CollectionSources=()=>collectionMaterials(currentCollection());
 // Dados e ações usados pela tela de TV (prime-tv-v670.js).
+window.cvTVStop=()=>{stopVideo();};
 window.cvTVData=()=>({page,channels,episodes,again:resumable(),position:id=>window.cv66VideoPosition?.(id)||0,items:[...new Map(Object.values(feeds).flatMap(f=>f.items||[]).filter(validItem).map(n=>[n.id,n])).values()].sort((a,b)=>Date.parse(b.publishedAt)-Date.parse(a.publishedAt))});
 // Reprodução contínua: fila de vídeos ou a lista de envios do próprio canal.
 window.cvTVPlay=(title,src,opts={})=>{window.cvUnifiedStop?.();stopVideo();activeVideo='tv';const host=$('cv517-player');host.hidden=false;delete host.dataset.video;host.innerHTML=`<div class="cv517-row"><strong>${esc(title)}</strong><button id="cv517-close-video">Desligar</button></div><iframe title="${esc(title)}" src="https://www.youtube-nocookie.com/embed/${src}&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;$('cv517-close-video').onclick=()=>{stopVideo();render();};window.cvEmbed?.attach(host,{name:title,...opts});host.scrollIntoView({block:'start'});return host;};
