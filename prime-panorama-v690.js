@@ -3,7 +3,7 @@
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const get=k=>{try{return localStorage.getItem(k)||'';}catch{return '';}};
 // ── Grade do dia (horário de Brasília) ──
-const LIVE=['cazetv','sportynet','getv','goat','tntsports','sbtsports','nsports','cbf'];
+const LIVE=['cazetv','sportynet','getv','goat','xsports','tntsports','sbtsports','nsports','ulissestv','cbf'];
 const GRADE=[
  {at:'00:00',name:'Madrugada do futebol',about:'O melhor de todos os canais',ids:null},
  {at:'06:40',name:'Panorama CoachVoice · Manhã',about:'Telejornal com apresentadores virtuais',slot:'Manhã'},
@@ -11,10 +11,10 @@ const GRADE=[
  {at:'09:00',name:'Sala do treinador',about:'Tática, treino e entrevistas',ids:['footure','coaches-en','coaches-es','tatica-didatica']},
  {at:'12:00',name:'Panorama CoachVoice · Tarde',about:'Telejornal com apresentadores virtuais',slot:'Tarde'},
  {at:'12:45',name:'Mercado da bola',about:'Contratações, propostas e bastidores',ids:['nicola','jpesportes','uol-esporte','espn-br','bandsports'],market:true},
- {at:'14:00',name:'Futebol paulista',about:'Séries A2, A3, A4 e Paulistão',ids:['escanteio','paulistao']},
+ {at:'14:00',name:'Futebol paulista',about:'Séries A2, A3, A4 e Paulistão',ids:['ulissestv','escanteio','paulistao']},
  {at:'15:30',name:'Jogos e melhores momentos',about:'Transmissões e lances',ids:LIVE},
  {at:'19:30',name:'Panorama CoachVoice · Noite',about:'Telejornal com apresentadores virtuais',slot:'Noite'},
- {at:'20:15',name:'Noite de futebol',about:'Transmissões e pós-jogo',ids:[...LIVE,'libertadores']},
+ {at:'20:15',name:'Noite de futebol',about:'Transmissões e pós-jogo',ids:[...LIVE,'libertadores','premierleague']},
  {at:'22:30',name:'Resenha',about:'Humor, entrevistas e bastidores',ids:['desimpedidos','charla','getv','cazetv']}
 ];
 const mins=t=>Number(t.slice(0,2))*60+Number(t.slice(3));

@@ -1,20 +1,20 @@
 /* PRIME 6.7.0 — CoachVoice TV: destaque, canais e fileiras de futebol. */
 (()=>{'use strict';
 const ROWS=[
- ['Jogos e melhores momentos',['cazetv','sportynet','getv','goat','tntsports','sbtsports','nsports']],
+ ['Jogos e melhores momentos',['cazetv','sportynet','getv','goat','xsports','tntsports','sbtsports','nsports']],
  ['Debate e notícias',['espn-br','jpesportes','uol-esporte','bandsports','trivela']],
  ['Mercado da bola',['nicola','jpesportes','uol-esporte','espn-br','bandsports'],true],
- ['Futebol paulista · A2, A3 e A4',['escanteio','paulistao']],
+ ['Futebol paulista · A2, A3 e A4',['ulissestv','escanteio','paulistao']],
  ['Entretenimento e bastidores',['desimpedidos','charla']],
- ['Seleção e competições',['cbf','libertadores']],
+ ['Seleção e competições',['cbf','libertadores','premierleague']],
  ['Para o treinador',['footure','coaches-en','coaches-es','tatica-didatica']]
 ];
 const ALL=[...new Set(ROWS.flatMap(r=>r[1]))];
 // Vídeo publicado como transmissão. O feed público não informa se ainda está no ar, por isso o texto não promete.
 const isBroadcast=n=>/ao vivo/i.test(n.title)&&Date.now()-Date.parse(n.publishedAt)<48*3600000;
 const pick=(items,[,ids,market])=>mix(market?items.filter(n=>window.cvPanorama?.isMarket(n)):items,ids);
-const COLORS={tntsports:'#7a1f6b',goat:'#1f5a3a',sportynet:'#a3231f',sbtsports:'#1c4e9c',nsports:'#24506d',cbf:'#0b6b3a',libertadores:'#6b5212',jpesportes:'#a02a1c',bandsports:'#1f4f8a',nicola:'#3a4a5c',desimpedidos:'#6a3fa0',cazetv:'#8a5a00',getv:'#0b6b3a','escanteio':'#8f2f1c',paulistao:'#9c1f2e','espn-br':'#b3202a','uol-esporte':'#8a4b00',charla:'#5b3fa0',trivela:'#1f5fa8',footure:'#23725c','coaches-en':'#2c4f8f','coaches-es':'#7a3b78','tatica-didatica':'#4a5c6b'};
-const SHORT={tntsports:'TNT',goat:'GOAT',sportynet:'SPY',sbtsports:'SBT',nsports:'NSP',cbf:'CBF',libertadores:'LIB',jpesportes:'JP',bandsports:'BAND',nicola:'NIC',desimpedidos:'DES',cazetv:'CAZÉ',getv:'ge',escanteio:'ESC',paulistao:'FPF','espn-br':'ESPN','uol-esporte':'UOL',charla:'CHA',trivela:'TRI',footure:'FTR','coaches-en':'CV',"coaches-es":'CV es','tatica-didatica':'TD'};
+const COLORS={xsports:'#b02a5b',ulissestv:'#1c4e9c',premierleague:'#4a1a5c',tntsports:'#7a1f6b',goat:'#1f5a3a',sportynet:'#a3231f',sbtsports:'#1c4e9c',nsports:'#24506d',cbf:'#0b6b3a',libertadores:'#6b5212',jpesportes:'#a02a1c',bandsports:'#1f4f8a',nicola:'#3a4a5c',desimpedidos:'#6a3fa0',cazetv:'#8a5a00',getv:'#0b6b3a','escanteio':'#8f2f1c',paulistao:'#9c1f2e','espn-br':'#b3202a','uol-esporte':'#8a4b00',charla:'#5b3fa0',trivela:'#1f5fa8',footure:'#23725c','coaches-en':'#2c4f8f','coaches-es':'#7a3b78','tatica-didatica':'#4a5c6b'};
+const SHORT={xsports:'X',ulissestv:'ULI',premierleague:'PL',tntsports:'TNT',goat:'GOAT',sportynet:'SPY',sbtsports:'SBT',nsports:'NSP',cbf:'CBF',libertadores:'LIB',jpesportes:'JP',bandsports:'BAND',nicola:'NIC',desimpedidos:'DES',cazetv:'CAZÉ',getv:'ge',escanteio:'ESC',paulistao:'FPF','espn-br':'ESPN','uol-esporte':'UOL',charla:'CHA',trivela:'TRI',footure:'FTR','coaches-en':'CV',"coaches-es":'CV es','tatica-didatica':'TD'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const isShort=n=>/#shorts?\b/i.test(n.title+' '+(n.description||''));
 const title=n=>String(n.title).replace(/\s*#[\p{L}\d_]+/gu,'').replace(/\s*\|\s*$/,'').trim()||n.title;
