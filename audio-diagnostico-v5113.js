@@ -26,7 +26,7 @@
  }
  function renderStatus(){
    const output=$('cv5113DiagnosticsOutput');if(!output)return;
-   const p=platform();output.textContent=`Dispositivo: ${p.aparelho} · iOS ${p.ios} · ${p.instalado?'Tela inicial':'Navegador'} · Vozes: ${p.vozesDisponiveis} · Saída: ${p.audioSession}`;
+   const p=platform();output.textContent=`Dispositivo: ${p.aparelho} · iOS ${p.ios} · ${p.instalado?'Tela inicial':'Navegador'} · Vozes: ${p.vozesDisponiveis} · Saída: ${p.audioSession}`+(entries.length?'\nÚltimos eventos: '+entries.slice(-8).map(e=>e.evento+(e.detalhe?' ('+e.detalhe+')':'')).join(' › '):'');
  }
  function setMessage(message){const out=$('cv5113Result');if(out)out.textContent=message;}
  function init(){

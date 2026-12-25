@@ -14,6 +14,14 @@
      out.push(remaining.slice(0,cut).trim());remaining=remaining.slice(cut).trim();}
    if(remaining)out.push(remaining);return out;
  }
+ // O iPhone só libera som iniciado no toque, e a voz de IA demora alguns segundos. Por isso usamos um único
+ // reprodutor e o liberamos com um trecho mudo no próprio toque; depois ele pode trocar de áudio sozinho.
+ let shared=null,silentUrl='',unlocked=false;
+ const sharedPlayer=()=>shared||(shared=new Audio());
+ const silence=()=>{if(silentUrl)return silentUrl;const n=2400,b=new Uint8Array(44+n).fill(128),v=new DataView(b.buffer),t=(o,s)=>[...s].forEach((c,i)=>b[o+i]=c.charCodeAt(0));t(0,'RIFF');v.setUint32(4,36+n,true);t(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);t(36,'data');v.setUint32(40,n,true);return silentUrl=URL.createObjectURL(new Blob([b],{type:'audio/wav'}));};
+ const unlock=()=>{if(unlocked)return;try{const p=sharedPlayer();if(!p.paused&&p.src)return;p.src=silence();const r=p.play();r?.then?.(()=>{unlocked=true;window.coach5113Diagnostics?.record?.('som-liberado');},e=>{if(e?.name==='NotAllowedError')window.coach5113Diagnostics?.record?.('som-nao-liberado',e.name);else unlocked=true;});}catch{}};
+ window.cvAudioUnlock=unlock;
+ globalThis.document?.addEventListener?.('click',e=>{const b=e.isTrusted&&e.target?.closest?.('button,[role=button]');if(b&&/ouvir|escutar|iniciar jornal|jornal \+|tocar|▷|▶|🔊/i.test((b.textContent||'')+' '+(b.getAttribute('aria-label')||''))&&!/assistir/i.test(b.textContent||''))unlock();},true);
  window.cvUnifiedReaderInternals={chunks,keyFor};
  window.cvUnifiedStop=()=>active?.stop();
  // Ao trocar de aba, a leitura em andamento continua no mini player; as demais são encerradas.
@@ -28,8 +36,8 @@
    const position=POS_KEY+':'+keyFor(full),positionV2=position+(segments?.length?':studio-v1':':v513');
    const notifyPart=()=>{try{options.onPart?.(partSegments[index]??index,index,list.length);}catch{}};
    let fallback=false,keepDevice=false,lastFailure='',pausedInPlace=false,mediaStarted=false;let index=Math.max(0,Math.min(Number(get(positionV2,0))||0,list.length-1)),completed=false,playing=false,epoch=0,settle=null,blocked=false,selected=get(MODE_KEY,'gemini');
-   const player=options.player||new Audio();player.preload='auto';player.controls=true;
-   const controls=document.createElement('div');controls.className='cv512-reader-controls';controls.innerHTML=`<div class="cv512-reader-buttons"><button type="button" data-action="play">▶ Ouvir</button><button type="button" data-action="prev">‹ Anterior</button><button type="button" data-action="next">Próxima ›</button><button type="button" data-action="stop">■ Pausar</button></div><label>Voz <select data-action="mode"><option value="gemini">Voz de IA · Gemini</option><option value="device">Voz do aparelho</option></select></label><label>Velocidade <select data-action="speed" aria-label="Velocidade"><option value="0.85">0,85×</option><option value="0.92">0,9×</option><option value="1">1×</option><option value="1.15">1,15×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select></label><progress max="${list.length}" value="${index}" aria-label="Progresso da leitura"></progress><p data-status role="status"></p>`;
+   const player=options.player||sharedPlayer();player.preload='auto';player.controls=true;
+   const controls=document.createElement('div');controls.className='cv512-reader-controls';controls.innerHTML=`<div class="cv512-reader-buttons"><button type="button" data-action="play">▶ Ouvir</button><button type="button" data-action="prev">‹ Anterior</button><button type="button" data-action="next">Próxima ›</button><button type="button" data-action="stop">■ Pausar</button></div><label>Voz <select data-action="mode"><option value="gemini">Voz de IA · Gemini</option><option value="device">Voz do aparelho</option></select></label><label>Velocidade <select data-action="speed" aria-label="Velocidade"><option value="0.85">0,85×</option><option value="0.92">0,9×</option><option value="1">1×</option><option value="1.15">1,15×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select></label><progress max="${list.length}" value="${index}" aria-label="Progresso da leitura"></progress><p data-status role="status"></p><button type="button" class="cv670-help" data-action="help">Sem som? Testar o iPhone</button>`;
    const select=controls.querySelector('[data-action="mode"]');select.value=selected;
    // Velocidade para qualquer leitura; jornal e textos guardam preferências separadas.
    const RATES=[.85,.92,1,1.15,1.25,1.5],RATE_KEY=segments?.length?'cv512-studio-rate':'cv512-reading-rate';let studioRate=Number(get(RATE_KEY,''));
@@ -47,7 +55,7 @@
    async function part(turn){
      notifyPart();
      if(selected==='device'||fallback){
-       if(window.coach5112Voice?.canSpeak?.())return window.coach5112Voice.speak(list[index],{lang:options.language||'pt-BR',rate:studioRate*.95,onStatus:m=>{if(turn===epoch)update((fallback&&lastFailure?lastFailure+' ':'')+m+' Sem som? Desative o modo Silencioso do iPhone e aumente o volume.');}});
+       if(window.coach5112Voice?.canSpeak?.())return window.coach5112Voice.speak(list[index],{lang:options.language||'pt-BR',rate:studioRate*.95,onStatus:m=>{if(turn===epoch)update((fallback&&lastFailure?lastFailure+' ':'')+m+' Sem som? Desative o modo Silencioso e aumente o volume.');}});
        return new Promise(resolve=>{if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return resolve('error');settle=resolve;const u=new SpeechSynthesisUtterance(list[index]);u.lang=options.language||'pt-BR';u.rate=.95*studioRate;u.onend=()=>resolve('completed');u.onerror=()=>resolve('error');window.speechSynthesis.speak(u);});
      }
      if(!window.mentor531PlayAudio)return 'error';
@@ -70,6 +78,7 @@
        index++;persist();update();
      }
    }
+   const help=controls.querySelector('[data-action="help"]');if(help)help.onclick=()=>window.cvAudioHelp?.();
    controls.querySelector('[data-action="play"]').onclick=play;
    controls.querySelector('[data-action="stop"]').onclick=pause;
    for(const [action,delta] of [['prev',-1],['next',1]])controls.querySelector(`[data-action="${action}"]`).onclick=()=>{const was=playing&&!blocked&&!pausedInPlace;stop();completed=false;index=Math.min(list.length-1,Math.max(0,index+delta));persist();update();if(was)play();else notifyPart();};
