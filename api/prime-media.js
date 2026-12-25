@@ -11,6 +11,25 @@ export function parseFeed(xml,channel,now=Date.now()){
  }return [...map.values()].sort((a,b)=>Date.parse(b.publishedAt)-Date.parse(a.publishedAt)).slice(0,15);
 }
 async function load(channel){const key=channel.id,old=cache.get(key);if(old&&Date.now()-old.at<TTL)return {...old.data,cached:true};if(pending.has(key))return pending.get(key);const task=(async()=>{try{const ask=q=>fetch('https://www.youtube.com/feeds/videos.xml?'+new URLSearchParams(q),{signal:AbortSignal.timeout(6000),redirect:'error',headers:{Accept:'application/atom+xml, application/xml, text/xml'}});let r=await ask({channel_id:channel.channelId}).catch(()=>null);if(!r?.ok)r=await ask({playlist_id:'UU'+channel.channelId.slice(2)});if(!r.ok)throw Error('source_http');const xml=await r.text();if(xml.length>1800000||!/<feed[\s>]/i.test(xml))throw Error('source_format');const data={channel:key,fetchedAt:new Date().toISOString(),items:parseFeed(xml,channel),cached:false};if(cache.size>=100)cache.delete(cache.keys().next().value);cache.set(key,{at:Date.now(),data});return data;}catch(e){if(old)return {...old.data,cached:true,stale:true};throw e;}})();pending.set(key,task);try{return await task;}finally{pending.delete(key);}}
+// Ao vivo e agendados: API oficial do YouTube (videos.list, 1 unidade da cota gratuita a cada 50 vídeos).
+const LIVE_TTL=240000;let liveCache=null,livePending=null;
+const OTHER=/basquete|v[ôo]lei|\bnba\b|\bnfl\b|\bnbb\b|\bufc\b|f[óo]rmula 1|\bf1\b|t[êe]nis|corrida|handebol|\bgames?\b|e-?sports|xadrez|surfe?|skate|boxe|\bmma\b/i;
+export function parseLive(rows,byId,now=Date.now()){
+ const live=[],upcoming=[];for(const v of rows||[]){const base=byId.get(v?.id),state=v?.snippet?.liveBroadcastContent,d=v?.liveStreamingDetails||{};if(!base||OTHER.test(base.title)||!['live','upcoming'].includes(state)||d.actualEndTime)continue;
+  const t=Date.parse(state==='live'?d.actualStartTime||d.scheduledStartTime:d.scheduledStartTime);if(!Number.isFinite(t)||state==='upcoming'&&(t<now-1800000||t>now+8*86400000))continue;
+  const region=v.contentDetails?.regionRestriction||{},title=clean(v.snippet.title||base.title).slice(0,300);
+  const n={id:v.id,title,channel:base.channel,publisher:base.publisher,startsAt:new Date(t).toISOString(),game:/\s(?:x|vs\.?)\s/i.test(title),viewers:Number(d.concurrentViewers)||0,blocked:v.status?.embeddable===false||Boolean(region.blocked?.includes('BR'))||Array.isArray(region.allowed)&&!region.allowed.includes('BR')};
+  (state==='live'?live:upcoming).push(n);}
+ live.sort((a,b)=>b.game-a.game||b.viewers-a.viewers);upcoming.sort((a,b)=>Date.parse(a.startsAt)-Date.parse(b.startsAt));return {live:live.slice(0,20),upcoming:upcoming.slice(0,30)};
+}
+export async function liveNow({env=process.env,now=Date.now()}={}){
+ const key=String(env.YOUTUBE_API_KEY||'').trim();if(!key)return {configured:false,live:[],upcoming:[],checkedAt:new Date(now).toISOString()};
+ if(liveCache&&now-liveCache.at<LIVE_TTL)return liveCache.data;if(livePending)return livePending;
+ livePending=(async()=>{const feeds=await Promise.all(channels.filter(c=>c.channelId).map(c=>load(c).catch(()=>({items:[]})))),byId=new Map(feeds.flatMap(f=>f.items).filter(n=>now-Date.parse(n.publishedAt)<21*86400000||/ao vivo|24 ?h/i.test(n.title)).map(n=>[n.id,n])),ids=[...byId.keys()];if(!ids.length)throw Error('feeds');
+  const pages=await Promise.all(Array.from({length:Math.ceil(ids.length/50)},(_,i)=>fetch('https://www.googleapis.com/youtube/v3/videos?'+new URLSearchParams({part:'snippet,liveStreamingDetails,status,contentDetails',id:ids.slice(i*50,i*50+50).join(','),maxResults:'50',key}),{signal:AbortSignal.timeout(9000),redirect:'error'}).then(r=>{if(!r.ok)throw Error('youtube_'+r.status);return r.json();})));
+  const data={configured:true,...parseLive(pages.flatMap(p=>p.items||[]),byId,now),checkedAt:new Date(now).toISOString()};liveCache={at:now,data};return data;})();
+ try{return await livePending;}finally{livePending=null;}
+}
 // V6.5: source metadata only, no downloading, transcription or arbitrary URL fetch.
 const researchCache=new Map();
 const cap=(v,n=700)=>clean(v).slice(0,n);
@@ -34,6 +53,7 @@ export default async function handler(req,res){
  if(req.method!=='GET'){res.setHeader('Allow','GET');return send(res,405,{error:'Use GET'});}
  const q=req.query||{},action=String(q.action||'feed');
  try{
+  if(action==='live')return send(res,200,await liveNow());
   if(action==='research'){const topic=String(q.topic||'').trim();if(topic.length<2||topic.length>160)return send(res,400,{error:'Informe um tema entre 2 e 160 caracteres.'});return send(res,200,await researchSources(topic));}
   if(action==='video'){
    const id=String(q.id||'');if(!/^[\w-]{11}$/.test(id))return send(res,400,{error:'Vídeo inválido.'});
