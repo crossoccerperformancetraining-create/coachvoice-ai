@@ -196,6 +196,10 @@
       "use": "@vercel/static"
     },
     {
+      "src": "prime-media-seed.json",
+      "use": "@vercel/static"
+    },
+    {
       "src": "prime-media-v517.css",
       "use": "@vercel/static"
     },
@@ -804,6 +808,10 @@
     {
       "src": "^/data/prime\\-media\\-channels\\.json$",
       "dest": "/prime-media-channels.json"
+    },
+    {
+      "src": "^/data/prime\\-media\\-seed\\.json$",
+      "dest": "/prime-media-seed.json"
     },
     {
       "src": "^/data/prime\\-news\\-topics\\.json$",

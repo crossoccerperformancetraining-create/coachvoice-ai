@@ -6,3 +6,7 @@
 - Áudio no iPhone: um único reprodutor, liberado no próprio toque, antes de a voz de IA ficar pronta.
 - "Sem som? Testar o iPhone" no leitor abre o diagnóstico do Perfil, que agora mostra os últimos eventos.
 - Rotas e chaves de armazenamento não mudaram. No servidor, mudou só a lista de canais.
+
+## 6.7.1
+- A TV abre com vídeos guardados no pacote quando o YouTube recusa a consulta; o servidor tenta também a lista de envios do canal.
+- No limite de uso da voz de IA, o leitor espera e tenta de novo antes de passar para a voz do aparelho.

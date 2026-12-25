@@ -18,3 +18,11 @@ test('áudio: um só reprodutor, liberado antes de a voz de IA ficar pronta',asy
  for(const x of ['a','b'])await new Promise(r=>window.cvUnifiedRead(x,{container:node(),onComplete:r}));
  assert.equal(made,1);assert.deepEqual(log,['play:mudo','ia','ia']);
 });
+test('TV: reserva de vídeos válida para todos os canais automáticos',()=>{const seed=JSON.parse(read('data/prime-media-seed.json'));for(const c of channels.filter(c=>c.channelId)){assert.ok(seed[c.id]?.length,c.id);for(const n of seed[c.id]){assert.match(n.id,/^[\w-]{11}$/);assert.equal(n.channel,c.id);}}const v=JSON.parse(read('vercel.json'));assert.ok(v.builds.some(b=>b.src==='prime-media-seed.json'));assert.ok(v.routes.some(r=>r.dest==='/prime-media-seed.json'&&new RegExp(r.src).test('/data/prime-media-seed.json')));assert.equal(read('data/prime-media-seed.json'),read('prime-media-seed.json'));});
+test('limite da voz de IA: espera e repete a parte antes de usar a voz do aparelho',async()=>{
+ let ai=0,device=0;const node=()=>({isConnected:true,querySelector(k){this.m??=new Map();if(!this.m.has(k))this.m.set(k,node());return this.m.get(k);},append(){},after(){},remove(){}});
+ const window={mentor531StopAudioPlayback(){},coach5112Voice:{canSpeak:()=>true,stop(){},speak:async()=>{device++;return 'completed';}},mentor531PlayAudio:async(t,o)=>{if(++ai===1)throw Object.assign(Error('Limite'),{status:429});o.onEnded();}};
+ vm.runInNewContext(read('reader-unified-v512.js'),{window,Audio:class{pause(){}},setInterval:f=>setInterval(f,1),clearInterval,localStorage:{getItem:()=>null,setItem(){}},document:{body:node(),createElement:node}});
+ await new Promise(r=>window.cvUnifiedRead('a',{container:node(),onComplete:r}));assert.equal(ai,2);assert.equal(device,0);
+});
+test('feed: tenta a lista de envios quando o feed do canal falha',async()=>{const m=await import('../api/prime-media.js'),old=global.fetch,urls=[],id='UC'+'x'.repeat(22);global.fetch=async u=>{urls.push(String(u));return String(u).includes('playlist_id=UU')?{ok:true,text:async()=>'<feed></feed>'}:{ok:false};};try{const r={setHeader(){},end(v){this.d=JSON.parse(v);}};await m.default({method:'GET',query:{action:'channel',id}},r);assert.equal(r.statusCode,200);assert.equal(urls.length,2);}finally{global.fetch=old;}});
