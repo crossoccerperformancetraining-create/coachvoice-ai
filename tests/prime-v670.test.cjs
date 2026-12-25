@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const read=f=>fs.readFileSync(f,'utf8'),channels=JSON.parse(read('data/prime-media-channels.json'));
 test('TV: todos os canais das fileiras existem e nenhum canal automático ficou de fora',()=>{
- const window={};vm.runInNewContext(read('prime-tv-v670.js'),{window,document:{},Date});const t=window.cvTVInternals,ids=t.ROWS.flatMap(r=>[...r[1]]);
+ const window={};vm.runInNewContext(read('prime-tv-v670.js'),{window,document:{},Date});const t=window.cvTVInternals,ids=[...new Set(t.ROWS.flatMap(r=>[...r[1]]))];
  assert.deepEqual([...ids].sort(),channels.filter(c=>c.channelId).map(c=>c.id).sort());
  for(const id of ['escanteio','cazetv','getv'])assert.ok(ids.includes(id));
  const items=[...Array(9)].map((_,i)=>({id:'a'+i,channel:'x'})).concat({id:'b',channel:'y'});

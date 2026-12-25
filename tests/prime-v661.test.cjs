@@ -14,7 +14,7 @@ test('cinco áreas principais, cinco áreas de futebol e menu completo',()=>{
 });
 test('assets novos versionados no pacote, HTML, service worker e Vercel',()=>{
  const html=fs.readFileSync('index.html','utf8'),sw=fs.readFileSync('sw.js','utf8'),v=JSON.parse(fs.readFileSync('vercel.json','utf8'));
- assert.match(sw,/coachvoice-v6\.8\.0/);
+ assert.match(sw,/coachvoice-v6\.9\.0/);
  for(const ext of ['js','css']){const name='prime-navigation-v661.'+ext;assert.ok(html.includes(name));assert.ok(sw.includes(name));assert.ok(v.builds.some(x=>x.src===name));assert.ok(fs.existsSync(name));}
  assert.ok(html.indexOf('prime-navigation-v661.js')>html.indexOf('prime-central-v660.js')); 
 });
