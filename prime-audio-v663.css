@@ -1,0 +1,43 @@
+/* PRIME 6.6.3 — mini player, leitor e cartões mais limpos */
+#cv663-mini{--m-bg:#fff;--m-ink:#183149;--m-dim:#54677a;--m-line:#d1dee5;--m-acc:#246e5b;position:fixed;z-index:49;left:8px;right:8px;bottom:calc(76px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:2px;padding:6px;background:var(--m-bg);color:var(--m-ink);border:1px solid var(--m-line);border-radius:14px;box-shadow:0 8px 26px #04122435;overflow:hidden}
+.cv6-dark #cv663-mini{--m-bg:#1b3850;--m-ink:#f3f7fb;--m-dim:#c0d0de;--m-line:#46627b;--m-acc:#e7c784}
+#cv663-mini[hidden],#cv663-mini [hidden]{display:none}
+#cv663-mini button{display:grid;place-items:center;flex:0 0 44px;height:44px;padding:0;border:0;border-radius:10px;background:transparent;color:inherit;font:inherit}
+#cv663-mini button:disabled{opacity:.35}
+#cv663-mini [data-mini=toggle]{color:var(--m-acc)}
+#cv663-mini [data-mini=open]{display:block;overflow:hidden;flex:1 1 0;min-width:0;padding:0 8px;text-align:left}
+#cv663-mini strong,#cv663-mini small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:1.35}
+#cv663-mini strong{font-size:14px}#cv663-mini small{font-size:12px;color:var(--m-dim)}
+#cv663-mini i{position:absolute;left:0;bottom:0;height:3px;background:var(--m-acc);transition:width .3s}
+.cv663-has-mini main{padding-bottom:170px!important}
+body:has(dialog[open]) #cv663-mini,.growth55-modal-open #cv663-mini,.drawer-open #cv663-mini{display:none}
+@media(min-width:1100px){#cv663-mini{left:auto;right:28px;bottom:28px;width:420px}}
+.cv512-reader-buttons{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}
+.cv512-reader-controls button{min-height:44px}
+.cv512-reader-controls label{display:inline-flex!important;align-items:center;margin-right:14px}
+.cv512-reader-controls select{min-height:40px}
+.cv512-reader-controls progress{display:block;width:100%;margin-top:12px;height:6px}
+@media(min-width:600px){.cv512-reader-buttons{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cv663-more{margin-top:8px}
+.cv663-more>summary{display:flex;align-items:center;min-height:44px;cursor:pointer;font-size:14px;font-weight:650;list-style:none}
+.cv663-more>summary::-webkit-details-marker{display:none}
+.cv663-more>summary:after{content:'';width:7px;height:7px;margin-left:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.cv663-more[open]>summary:after{transform:rotate(-135deg)}
+.cv6-dark .cv64-highlight{background:#14283c!important;border-color:#2e455d!important;color:#edf3f8!important}
+.cv6-dark .cv64-highlight a{color:#edf3f8!important}.cv6-dark .cv64-highlight small{color:#bacbdd!important}
+#cv663-mini [data-mini=open]{display:flex!important;flex-direction:column;align-items:stretch!important;justify-content:center!important}
+.cv512-reader-controls button{font-size:15px}
+@media(max-width:599px){.cv512-reader-buttons [data-action=play]{order:1}.cv512-reader-buttons [data-action=stop]{order:2}.cv512-reader-buttons [data-action=prev]{order:3}.cv512-reader-buttons [data-action=next]{order:4}}
+.cv512-reader-controls progress{appearance:none;-webkit-appearance:none;border:0;border-radius:6px;overflow:hidden;background:#d1dee5}
+.cv512-reader-controls progress::-webkit-progress-bar{background:#d1dee5}.cv512-reader-controls progress::-webkit-progress-value{background:#35a978}.cv512-reader-controls progress::-moz-progress-bar{background:#35a978}
+.cv6-dark .cv512-reader-controls progress,.cv6-dark .cv512-reader-controls progress::-webkit-progress-bar{background:#35506a}
+.cv6-dark .cv516-intel{border-color:#2e455d!important}
+.cv6-dark .cv516-intel a{color:#e7c784!important}
+.cv6-dark .cv516-tags span{background:#1f3f4d!important;color:#a5e0c8!important}
+.cv516-intel a{min-height:44px!important}
+.cv61-news-actions button{min-height:44px}
+#cv664-resume{margin:0 0 18px}#cv664-resume h3{margin:4px 0 8px;font-size:17px}
+#cv664-resume button{display:block;width:100%;min-height:56px;margin:0 0 8px;padding:10px 14px;text-align:left;border:1px solid #d1dee5;border-left:4px solid #35a978;border-radius:12px;background:#fff;color:#183149;font:inherit}
+#cv664-resume strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:15px;line-height:1.35}
+#cv664-resume small{display:block;margin-top:3px;font-size:13px;color:#54677a}
+.cv6-dark #cv664-resume button{background:#1b3850;border-color:#46627b;border-left-color:#e7c784;color:#f3f7fb}.cv6-dark #cv664-resume small{color:#c0d0de}

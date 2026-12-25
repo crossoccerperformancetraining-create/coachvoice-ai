@@ -81,30 +81,27 @@
       window.coach54OpenSession('mentor',{scenario:'Football Intelligence · '+selectionHeading(),goal:context.slice(0,700),useTeam:false,prompt:'Vamos analisar esta notícia criticamente. O que está confirmado? O que ainda precisamos verificar?',competitionContext:{competition:selectionHeading(),source:safeUrl(a.url),status:'noticia-nao-verificada'}});
     }else{window.go?.('mentor');status('Abra uma conversa com o Mentor e informe a notícia selecionada.');}
   }
-  function bulletinText(){
+  function bulletinItems(){
     // Include only cached or retrieved headlines, with data provenance explicitly stated.
-    const sources=[...articles];let count=0;
-    for(const f of state.favorites){const cached=state.feeds[favoriteKey(f)]||null;if(cached?.articles){sources.push(...cached.articles);count++;}}
-    const selected=uniqueArticles(sources).sort((a,b)=>(Date.parse(b.publishedAt)||0)-(Date.parse(a.publishedAt)||0)).slice(0,7);
-    if(!selected.length)return '';
-    const newest=[...new Set([key(),...state.favorites.map(favoriteKey)])].map(k=>state.feeds[k]?.at).filter(Boolean);
-    const dateText=newest.length?`Últimas consultas guardadas: ${newest.map(date).join('; ').slice(0,260)}.`:'As manchetes disponíveis podem estar desatualizadas.';
-    return `Boletim do mercado de futebol do CoachVoice. ${dateText} As manchetes são notícias publicadas por veículos de informação, e não comprovação de contratação. ${selected.map((x,i)=>`Notícia ${i+1}: ${x.title}. Publicada em ${date(x.publishedAt)}.`).join(' ')} Para confirmar inscrições, confira as fontes oficiais e o registro do atleta.`.slice(0,2800);
+    const sources=[...articles];
+    for(const f of state.favorites){const cached=state.feeds[favoriteKey(f)]||null;if(cached?.articles)sources.push(...cached.articles);}
+    return uniqueArticles(sources).sort((a,b)=>(Date.parse(b.publishedAt)||0)-(Date.parse(a.publishedAt)||0)).slice(0,7);
   }
-  async function speakBulletin(){
-    const text=bulletinText(),el=$('cv511AudioStatus');
-    if(!text){el.textContent='Consulte pelo menos uma notícia para montar o boletim.';return;}
-    if(typeof window.mentor531PlayAudio!=='function'){el.textContent='Reprodutor indisponível. Atualize a página.';return;}
-    el.textContent='Preparando boletim por voz…';
-    try{await window.mentor531PlayAudio(text,{player:$('cv511Audio'),box:$('cv511AudioBox'),language:'pt-BR',onStatus:s=>el.textContent=s,onBlocked:()=>el.textContent='Toque em ▶ no reprodutor para liberar o áudio no iPhone.',onEnded:()=>el.textContent='Boletim encerrado.',onError:()=>el.textContent='Falha de reprodução. O texto continua disponível.'});}
-    catch(e){el.textContent='Não foi possível gerar a voz agora: '+(e.message||'Confira a conexão.');}
+  function speakBulletin(){
+    const items=bulletinItems(),el=$('cv511AudioStatus');
+    if(!items.length){el.textContent='Consulte pelo menos uma notícia para montar o boletim.';return;}
+    if(typeof window.cvUnifiedRead!=='function'){el.textContent='Reprodutor indisponível. Atualize a página.';return;}
+    const day=v=>{const d=new Date(v);return Number.isFinite(d.getTime())?'Publicada em '+d.toLocaleDateString('pt-BR',{day:'numeric',month:'long'})+'.':'Data não informada.';};
+    // Uma parte por notícia: pedidos curtos não travam a voz de IA e permitem avançar de uma em uma.
+    const segments=items.map((x,i)=>`${i?'':'Boletim do mercado da bola. São manchetes da imprensa, sem confirmação de contratação. '}${x.title}. ${day(x.publishedAt)}${i===items.length-1?' Confira sempre as fontes oficiais.':''}`);
+    el.textContent='';window.cvUnifiedRead('',{container:$('cv511AudioBox'),language:'pt-BR',profile:'podcast',title:'Boletim do mercado',segments,partTitles:items.map(x=>x.title)});
   }
   function buildPage(){
     if($('market'))return;
     const page=node('section','page cv55-page');page.id='market';
     page.innerHTML=`<header class="cv511-header"><small>COACHVOICE AI · FOOTBALL INTELLIGENCE</small><h2>⚽ Radar de Mercado</h2><p>Movimentações, reforços, saídas, renovações, elencos e treinadores. Paulista A4, Séries A–D e estaduais — notícias com origem, sem confundir rumor com confirmação.</p></header>
     <div class="cv511-box cv511-form"><h3>Pesquisar campeonato e clube</h3><div class="cv511-grid"><label>Competição<select id="cv511Competition"></select></label><label id="cv511StateBox">Estado<select id="cv511State"></select></label><label id="cv511ClubBox">Equipe da Paulista A4<select id="cv511Club"></select></label><label id="cv511FreeBox">Equipe (digite o nome)<input id="cv511FreeClub" type="search" maxlength="65" placeholder="Ex.: Náutico, Sport, Guarani…"></label></div><div class="cv511-row"><button id="cv511Refresh" class="cv511-primary" type="button">↻ Atualizar movimentações</button><button id="cv511Favorite" class="cv511-secondary" type="button">☆ Favoritar</button><button id="cv511OpenCompetitions" class="cv511-soft" type="button">Ver Competições</button></div><p id="cv511Current" class="cv511-muted"></p><p id="cv511Status" class="cv511-status" role="status" aria-live="polite">Selecione campeonato e clube e atualize para consultar.</p></div>
-    <div class="cv511-box"><h3>🎧 Boletim do mercado</h3><p class="cv511-muted">Ouça até sete manchetes da consulta e dos favoritos salvos. A leitura não comprova contratos e pode incluir manchetes antigas.</p><div class="cv511-row"><button id="cv511Listen" class="cv511-primary" type="button">🔊 Ouvir boletim</button><button id="cv511Stop" class="cv511-secondary" type="button">⏹ Parar voz</button></div><div id="cv511AudioBox" hidden><audio id="cv511Audio" class="cv511-audio" controls playsinline preload="metadata" aria-label="Boletim do mercado"></audio></div><p id="cv511AudioStatus" class="cv511-status" role="status"></p></div>
+    <div class="cv511-box"><h3>🎧 Boletim do mercado</h3><p class="cv511-muted">Ouça até sete manchetes da consulta e dos favoritos salvos. A leitura não comprova contratos e pode incluir manchetes antigas.</p><div class="cv511-row"><button id="cv511Listen" class="cv511-primary" type="button">🔊 Ouvir boletim</button><button id="cv511Stop" class="cv511-secondary" type="button">⏹ Parar voz</button></div><div id="cv511AudioBox"></div><p id="cv511AudioStatus" class="cv511-status" role="status"></p></div>
     <div class="cv511-grid"><div class="cv511-box"><h3>★ Meus favoritos</h3><p class="cv511-muted">Clube ou competição salvos neste aparelho, sem atualizações em segundo plano.</p><div id="cv511Favorites"></div></div><div class="cv511-box" style="grid-column:span 2"><div class="cv511-row"><h3 style="flex:1">Manchetes e movimentações</h3><button id="cv511ShowSaved" class="cv511-soft" type="button">Salvas (0)</button></div><div id="cv511Articles"></div></div></div>
     <div class="cv511-box"><h3>Fontes para conferir os registros</h3><p class="cv511-muted">A origem é indispensável. Confira anúncios de clubes e federações, registros oficiais e a data de cada matéria antes de utilizar um dado profissionalmente.</p><div id="cv511Sources" class="cv511-source-links"></div><p class="cv511-muted">O CoachVoice consulta manchetes do Google Notícias RSS somente quando solicitado. Não utiliza scraping de elencos protegidos, não tem integração com BID e não garante cobertura completa de todas as transações. Notícias não são confirmação de inscrição.</p></div>`;
     document.querySelector('main').insertBefore(page,document.querySelector('.bottom-nav'));
@@ -119,7 +116,7 @@
     $('cv511OpenCompetitions').addEventListener('click',()=>window.go?.('competitions'));
     $('cv511ShowSaved').addEventListener('click',()=>{showSaved=!showSaved;renderArticles();});
     $('cv511Listen').addEventListener('click',speakBulletin);
-    $('cv511Stop').addEventListener('click',()=>{window.mentor531StopAudioPlayback?.();$('cv511AudioStatus').textContent='Boletim interrompido.';});
+    $('cv511Stop').addEventListener('click',()=>{window.cvUnifiedStop?.();window.mentor531StopAudioPlayback?.();window.cvMiniDismiss?.();$('cv511AudioStatus').textContent='Boletim interrompido.';});
     renderFilters();articles=state.feeds[key()]?.articles||[];renderFavorites();renderArticles();
   }
   function selectionChanged(){req?.abort();articles=state.feeds[key()]?.articles||[];store();renderFilters();showSaved=false;renderArticles();status('Seleção alterada. Toque em Atualizar para buscar notícias deste clube.');}

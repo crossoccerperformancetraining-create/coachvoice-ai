@@ -1,4 +1,4 @@
-/* PRIME 6.6.1 — uma única arquitetura de navegação, somente interface.
+/* PRIME 6.6.5 — uma única arquitetura de navegação, somente interface.
    Mantém as rotas, ouvintes, chaves de armazenamento e ações dos módulos. */
 (() => {
  'use strict';
@@ -107,7 +107,7 @@
    const root=$('cv66-home');if(!root)return;
    const agenda=root.querySelector(':scope > details.cv66-card'),summary=agenda?.querySelector(':scope > summary');
    if(summary){summary.innerHTML=icon('calendar')+'<span>Agenda de hoje</span>'+icon('chevron');summary.classList.add('cv661-summary');}
-   const mission=$('cv66-mission'),task=$('cv66-mission-today'),cont=agenda?.querySelector('[data-c64-routine="mission"]');
+   const mission=$('cv66-mission'),task=$('cv66-mission-today'),cont=agenda?.querySelector(':scope > [data-c64-routine="mission"]');
    if(mission&&task&&cont&&agenda){
      const card=document.createElement('section');card.className='cv66-card cv661-mission';card.setAttribute('aria-label','Missão 4 de Janeiro');card.append(mission,task,cont);agenda.after(card);buttonIcon(cont,'target','Continuar missão');
    }
@@ -134,7 +134,7 @@
    const newsHub=$('cv66-news-hub'),head=news?.querySelector('.cv516-head');
    if(head&&newsHub){const detail=document.createElement('details');detail.className='cv661-news-tools';detail.innerHTML='<summary>'+icon('coffee')+'<span>Edições do jornal e radar profissional</span>'+icon('chevron')+'</summary>';head.after(detail);detail.append(newsHub);newsHub.querySelector('details')?.removeAttribute('open');}
    const hub=$('cv66-media-hub');if(hub){const h=hub.querySelector('h3');if(h)h.hidden=true;const actions=hub.querySelector('.cv66-actions');if(actions)actions.hidden=true;const hero=media?.querySelector('.cv517-hero');if(hero)hero.after(hub);}
-   for(const [p,sel] of [[news,'.cv516-head small'],[media,'.cv517-hero small']]){const v=p?.querySelector(sel);if(v)v.textContent='COACHVOICE PRIME · V6.6.1';}
+   for(const [p,sel] of [[news,'.cv516-head small'],[media,'.cv517-hero small']]){const v=p?.querySelector(sel);if(v)v.textContent='COACHVOICE PRIME';}
  }
  function start(){
    if(document.body.classList.contains('cv661-shell'))return;
@@ -146,13 +146,13 @@
    drawerMenu=document.createElement('nav');drawerMenu.className='cv661-drawer-menu';drawerMenu.setAttribute('aria-label','Menu completo');
    drawerMenu.innerHTML=groups.map((g,i)=>'<details '+(i===0?'open':'')+'><summary>'+icon(g.icon)+'<span>'+g.title+'</span>'+icon('chevron')+'</summary><div class="cv661-drawer-links">'+g.items.map(x=>entry(x,'drawer-link cv661-drawer-link')).join('')+'</div></details>').join('');
    scroll.prepend(drawerMenu);
-   const brand=document.querySelector('.pro-brand');if(brand){brand.querySelector('strong').textContent='CoachVoice PRIME';brand.querySelector('small').textContent='6.6.1 · ESTÚDIO DO TREINADOR';const close=document.createElement('button');close.type='button';close.className='cv661-drawer-close';close.dataset.cv661='close';close.setAttribute('aria-label','Fechar menu');close.innerHTML=icon('close');brand.append(close);}
+   const brand=document.querySelector('.pro-brand');if(brand){brand.querySelector('strong').textContent='CoachVoice PRIME';brand.querySelector('small').textContent='6.6.5 · ESTÚDIO DO TREINADOR';const close=document.createElement('button');close.type='button';close.className='cv661-drawer-close';close.dataset.cv661='close';close.setAttribute('aria-label','Fechar menu');close.innerHTML=icon('close');brand.append(close);}
    const menu=document.querySelector('.topbar > button[aria-label="Abrir menu"]');if(menu)menu.innerHTML=icon('menu');
    const subtitle=$('topSubtitle');if(subtitle)subtitle.setAttribute('aria-live','polite');
-   const brandh=document.querySelector('.topbar .brand h1');if(brandh)brandh.innerHTML='CoachVoice <span>PRIME</span> <small class="cv6-version">6.6.1</small>';
+   const brandh=document.querySelector('.topbar .brand h1');if(brandh)brandh.innerHTML='CoachVoice <span>PRIME</span> <small class="cv6-version">6.6.5</small>';
    const oldFooter=document.querySelector('.drawer-footer');if(oldFooter)oldFooter.classList.add('cv661-legacy-menu');
    ['prime-games66','prime-news','prime-coffee','prime-media','competitions','market'].forEach(id=>{const p=$(id);if(!p)return;const bar=document.createElement('nav');bar.className='cv661-football-nav';bar.setAttribute('aria-label','Áreas de futebol e mídia');bar.innerHTML=football.map(x=>entry(x,'cv661-football-button')).join('');p.prepend(bar);});
-   enhanceHome();enhanceLocalTabs();
+   enhanceHome();enhanceLocalTabs();window.cv6ApplyTheme?.();
    // Wrap after every original route wrapper. Never replace the original go() implementation.
    const original=window.go;window.go=function(id){const result=original.apply(this,arguments);displayCurrent();return result;};
    document.addEventListener('click',e=>{const b=e.target.closest('[data-cv661]');if(!b)return;const inDrawer=!!b.closest('.cv661-drawer-menu');if(inDrawer)window.closeDrawer?.();try{activate(b.dataset.cv661);displayCurrent();}catch(err){console.error('PRIME navigation',err);window.toast?.('Não foi possível abrir esta área. Tente novamente.');}});

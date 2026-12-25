@@ -85,7 +85,7 @@ function renderMorning(){
         </div>
         <div class="today521-club-crest">${safeCrest?`<img src="${safeCrest}" alt="">`:(identity.teamName?'🛡️':'')}</div>
       </div>
-      <h2>Hoje tem ${ev.length} compromisso(s) e ${tk.length} tarefa(s) pendente(s).</h2>
+      <h2>${ev.length||tk.length?`Hoje: ${ev.length} ${ev.length===1?'compromisso':'compromissos'} e ${tk.length} ${tk.length===1?'tarefa pendente':'tarefas pendentes'}.`:'Nada pendente para hoje.'}</h2>
       <p>${p.length?'Suas prioridades agora: '+p.map(x=>esc(x.title)).join(' · '):'Nenhuma prioridade crítica registrada. Você pode começar o dia com calma.'}</p>
     </div>
     <div class="today52-morning-actions">

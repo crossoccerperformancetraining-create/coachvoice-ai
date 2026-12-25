@@ -1,0 +1,11 @@
+/* Ajustes manuais do tema escuro */
+body.cv6-dark{color-scheme:dark}
+.cv6-dark .topbar{background:#0b1e31!important;border-bottom-color:#26405a!important}
+.cv6-dark .topbar .brand h1{color:#f3f7fb}
+.cv6-dark .topbar .brand h1 span{color:#8fdca0!important}
+.cv6-dark .topbar .brand h1 small{color:#e7c784!important}
+.cv6-dark .topbar .brand p{color:#b1c4d5!important}
+.cv55-shell.cv6-dark{--cv55-green:#74d0b6}
+.cv6-dark [id^="cv5113"][style*="background"],.cv6-dark #cv5113Diagnostics{background:#16304a!important;color:#edf3f8!important;border-color:#35506a!important}
+.cv6-dark .overlay.show,.cv6-dark .sheet-overlay.show{background:#020912b8}
+.cv6-dark .page .outline,.cv6-dark .page .secondary{border-color:#3d5872!important}

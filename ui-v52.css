@@ -11,7 +11,7 @@
   --cv-bg:#f4f7fb;
   --cv-card:#ffffff;
   --cv-text:#122033;
-  --cv-muted:#66758a;
+  --cv-muted:#54677a;
   --cv-line:#e0e7ef;
   --cv-radius:18px;
   --cv-shadow:0 10px 30px rgba(15,37,63,.07);
@@ -40,7 +40,7 @@ main{padding-bottom:104px}
 .primary{background:linear-gradient(135deg,#173f6f,#071526)!important}
 .primary:active,.secondary:active,.outline:active{transform:translateY(1px)}
 .section-title{margin-top:26px!important}
-.eyebrow,.label{letter-spacing:.08em!important;color:#2c8b45!important}
+.eyebrow,.label{letter-spacing:.08em!important;color:#1f7a38!important}
 .bottom-nav{
   grid-template-columns:repeat(5,1fr)!important;
   background:rgba(7,21,38,.98)!important;
@@ -80,7 +80,7 @@ main{padding-bottom:104px}
   border:1px solid var(--cv-line);border-radius:20px;padding:20px;box-shadow:var(--cv-shadow)
 }
 .today52-morning-copy>span,.today52-agenda-head span,.today52-weekly-head span{
-  font-size:.69rem;letter-spacing:.09em;font-weight:900;color:#278d43
+  font-size:.69rem;letter-spacing:.09em;font-weight:900;color:#1f7a38
 }
 .today52-morning-copy h2{margin:6px 0 8px;font-size:1.35rem;line-height:1.25;letter-spacing:-.02em}
 .today52-morning-copy p{color:var(--cv-muted);margin:0;line-height:1.48}
@@ -89,7 +89,7 @@ main{padding-bottom:104px}
 .today52-brief.loading{opacity:.72}
 .today52-agenda-shell{background:#fff;border:1px solid var(--cv-line);border-radius:20px;padding:17px;margin-bottom:14px;box-shadow:var(--cv-shadow)}
 .today52-agenda-tabs{display:flex;gap:7px;padding:4px;background:#f0f4f8;border-radius:13px;margin-bottom:14px}
-.today52-agenda-tabs button{flex:1;border:0;background:transparent;border-radius:10px;padding:9px;font-weight:800;color:#66758a}
+.today52-agenda-tabs button{flex:1;border:0;background:transparent;border-radius:10px;padding:9px;font-weight:800;color:#54677a}
 .today52-agenda-tabs button.active{background:#fff;color:#123b65;box-shadow:0 3px 12px rgba(30,55,80,.08)}
 .today52-agenda-head,.today52-weekly-head,.today52-calendar-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
 .today52-agenda-head strong{display:block;margin-top:3px}
@@ -257,7 +257,7 @@ main{padding-bottom:104px}
   background:linear-gradient(180deg,#fff,#f8fafc);
 }
 .coach521-kicker{
-  display:block;font-size:.7rem;letter-spacing:.07em;font-weight:900;color:#667085;margin-bottom:12px;
+  display:block;font-size:.7rem;letter-spacing:.07em;font-weight:900;color:#54677a;margin-bottom:12px;
 }
 .coach521-image-row{
   display:flex;align-items:center;gap:13px;margin-bottom:14px;
@@ -274,7 +274,7 @@ main{padding-bottom:104px}
 .coach521-save-profile{
   display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;
 }
-.coach521-save-profile small{color:#667085;line-height:1.4}
+.coach521-save-profile small{color:#54677a;line-height:1.4}
 .today521-identity-strip{
   display:flex;align-items:center;gap:10px;margin-bottom:10px;
 }
@@ -286,7 +286,7 @@ main{padding-bottom:104px}
 .today521-identity-text{min-width:0;flex:1}
 .today521-identity-text>span{display:block;font-size:.67rem;letter-spacing:.07em;font-weight:900;color:#6b7c8f}
 .today521-identity-text>strong{display:block;margin-top:2px;font-size:1rem;color:#183651;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.today521-identity-text>small{display:block;margin-top:2px;color:#6a7a8b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.today521-identity-text>small{display:block;margin-top:2px;color:#54677a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .today521-club-crest{
   width:44px;height:44px;border-radius:14px;
   background:#f6f8fb;border:1px solid #dce4ec;
