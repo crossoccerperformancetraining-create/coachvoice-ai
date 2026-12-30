@@ -7,7 +7,9 @@ let mem=load(),active=null;
 const save=()=>{const e=Object.entries(mem.ids).sort((a,b)=>b[1][0]-a[1][0]).slice(0,300);mem.ids=Object.fromEntries(e);try{localStorage.setItem(KEY,JSON.stringify(mem));}catch{}};
 // Um canal só é considerado bloqueado com três vídeos recusados e nenhum tocado depois.
 const channelOff=c=>{if(!c)return false;const t=Object.values(mem.ids).filter(x=>x[1]===c).map(x=>x[0]);return t.length>=3&&!(mem.ok[c]>=Math.max(...t));};
-const off=n=>Boolean(n&&(mem.ids[n.id]||channelOff(n.channel)));
+// Sky Sports libera análises e entrevistas, mas os lances das partidas só tocam no YouTube.
+const matchOnly=n=>n.channel==='sky-pl'&&/highlights|\b\d+\s*-\s*\d+\b/i.test(n.title||'');
+const off=n=>Boolean(n&&(mem.ids[n.id]||matchOnly(n)||channelOff(n.channel)));
 const allowed=list=>list.filter(n=>!off(n));
 const itemOf=id=>window.cvTVData?.().items.find(n=>n.id===id);
 const watchURL=id=>'https://www.youtube.com/watch?v='+encodeURIComponent(id);

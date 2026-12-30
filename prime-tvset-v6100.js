@@ -4,7 +4,7 @@ const LAST='cv6100-tv-canal',HOST='https://www.youtube-nocookie.com/embed/';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ico=(d,fill)=>`<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" ${fill?'fill="currentColor"':'fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"'}><path d="${d}"/></svg>`;
 const I={up:ico('M5 15l7-7 7 7'),down:ico('M5 9l7 7 7-7'),play:ico('M7 4.5v15l12.5-7.5z',1),pause:ico('M6.5 5h4v14h-4zM13.5 5h4v14h-4z',1),prev:ico('M6 5h2.6v14H6zM19 5v14l-9.5-7z',1),next:ico('M15.4 5H18v14h-2.6zM5 5v14l9.5-7z',1),power:ico('M12 3v8M6.5 6.8a8 8 0 1 0 11 0'),sound:ico('M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11'),mute:ico('M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5')};
-let el=null,api=null,frame=null,channels=[],at=0,list=[],pos=0,program=null,playing=false,muted=false,skips=0,dir=0,hops=0,time=0,ready=false,timer=0,back=null,want=0;
+let el=null,api=null,frame=null,channels=[],at=0,list=[],pos=0,program=null,playing=false,muted=false,skips=0,dir=0,hops=0,time=0,subs='',ready=false,timer=0,back=null,want=0;
 const $=s=>el?.querySelector(s);
 const data=()=>window.cvTVData?.()||{items:[],channels:[]};
 const T=()=>window.cvTVInternals||{};
@@ -26,17 +26,20 @@ function paint(){if(!el)return;const ch=channels[at],n=list[pos];
  for(const k of ['prev','next','play','note'])$(`[data-r=${k}]`).disabled=!n;
  el.querySelectorAll('[data-ch]').forEach((b,i)=>{b.setAttribute('aria-current',String(i===at));});}
 function message(t,sub){const m=$('.cvt-msg');m.hidden=!t;m.innerHTML=t?`<strong>${esc(t)}</strong><p>${esc(sub||'')}</p>`:'';if(frame)frame.hidden=Boolean(t);}
-const source=()=>{const ids=[...list.slice(pos),...list.slice(0,pos)].map(n=>n.id);return HOST+ids[0]+'?'+(list[pos].start?'start='+Math.floor(list[pos].start)+'&':'')+(ids.length>1?'playlist='+ids.slice(1).join(',')+'&':'')+'autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin='+encodeURIComponent(location.origin);};
-function mount(){frame?.remove();ready=false;frame=document.createElement('iframe');frame.title='CoachVoice TV';frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';frame.src=source();$('.cvt-screen').prepend(frame);
+const source=()=>{const ids=[...list.slice(pos),...list.slice(0,pos)].map(n=>n.id);return HOST+ids[0]+'?'+(list[pos].start?'start='+Math.floor(list[pos].start)+'&':'')+(ids.length>1?'playlist='+ids.slice(1).join(',')+'&':'')+'autoplay=1&playsinline=1&rel=0'+(english(list[pos])?'&cc_load_policy=1&cc_lang_pref=en':'')+'&enablejsapi=1&origin='+encodeURIComponent(location.origin);};
+function mount(){frame?.remove();ready=false;frame=document.createElement('iframe');frame.title='CoachVoice TV';frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';frame.src=source();subs='';$('.cvt-screen').prepend(frame);
  api=window.cvEmbed.attach($('.cvt-screen'),{id:list[pos].id,list:true,plain:true,accept:id=>list.some(n=>n.id===id),on:info,fail:failed});}
 // Trocar de canal reaproveita o mesmo player: no iPhone e iPad, isso mantém o som já liberado pelo toque.
 function load(i){clearTimeout(timer);pos=i;const n=list[pos];if(!n){playing=false;cmd('stopVideo');const ch=channels[at],off=ch.yt&&data().items.some(x=>x.channel===ch.id);message(off?'Este canal só toca no YouTube':'Sem vídeos agora',off?'Use o botão “YouTube” ou passe para outro canal.':'Passe para outro canal ou tente de novo em instantes.');status('');paint();return;}
  message('');playing=false;time=n.start||0;status('Sintonizando…');const turn=++want;
  if(!frame||!ready)mount();else{api.id=n.id;api.channel=n.channel;api.failed='';cmd('loadPlaylist',[list.map(x=>x.id),pos,n.start||0]);}
  paint();timer=setTimeout(()=>{if(turn===want&&el&&!playing)status('Toque no vídeo para começar.');},6000);}
+// Canais em inglês: pede a legenda em inglês ao player. Se o vídeo não tiver legenda, nada muda.
+const english=n=>data().channels.find(c=>c.id===n?.channel)?.language==='en';
+function captions(){const n=list[pos],on=english(n);if(!n||subs===n.id)return;if(on){cmd('loadModule',['captions']);cmd('setOption',['captions','track',{languageCode:'en'}]);}else if(subs)cmd('unloadModule',['captions']);subs=on?n.id:'';}
 function info(i){ready=true;const v=i.videoData?.video_id,k=list[pos]?.id===v?pos:list.findIndex(n=>n.id===v);let changed=false;if(Number.isFinite(i.currentTime)&&(!v||k===pos))time=i.currentTime;if(k>=0&&i.videoData?.title&&list[k].title==='Vídeo do YouTube'){list[k].title=i.videoData.title;changed=true;}if(k>=0&&k!==pos){pos=k;changed=true;}
  if(typeof i.muted==='boolean'&&i.muted!==muted){muted=i.muted;changed=true;}
- if(Number.isInteger(i.playerState)){const now=i.playerState===1||i.playerState===3;if(i.playerState===1){skips=0;hops=0;status('');clearTimeout(timer);}else if(i.playerState===2)status('Pausado');if(now!==playing){playing=now;changed=true;}if(i.playerState===0&&pos===list.length-1&&list.length>1)return load(0);}
+ if(Number.isInteger(i.playerState)){const now=i.playerState===1||i.playerState===3;if(i.playerState===1){captions();skips=0;hops=0;status('');clearTimeout(timer);}else if(i.playerState===2)status('Pausado');if(now!==playing){playing=now;changed=true;}if(i.playerState===0&&pos===list.length-1&&list.length>1)return load(0);}
  if(changed)paint();}
 function failed(id){const k=list.findIndex(n=>n.id===id);if(k>=0)list.splice(k,1);else list.splice(pos,1);if(!list.length||++skips>4){if(dir&&++hops<=6)return zap(dir);list=[];return load(0);}status('Este vídeo só toca no YouTube. Passando para o próximo…');load(Math.min(Math.max(k,0),list.length-1)%list.length);}
 function channel(i,first){at=(i+channels.length)%channels.length;skips=0;list=videosOf(channels[at]).slice(0,30);const k=first?list.findIndex(typeof first==='function'?first:n=>n.id===first):0;load(Math.max(0,k));if(!program)try{localStorage.setItem(LAST,channels[at].id);}catch{}
