@@ -71,6 +71,11 @@ function handle(e){const b=e.target.closest('[data-pc]');if(!b)return;const p=ac
 window.cv63AddNews=n=>{const p=data.projects.find(x=>x.id==='missao-040127');if(!p||!n?.title||!n.url)return false;let url;try{url=new URL(n.url);if(url.protocol!=='https:'||url.username||url.password)return false}catch{return false}const title=cleanText(n.title,155),detail=cleanText('Fonte: '+(n.publisher||'não informada')+' | '+url.href+' | '+(n.excerpt||'Apenas manchete; conferir a fonte.'),500);if(p.tasks.some(t=>t.sourceUrl===url.href))return true;const next=JSON.parse(JSON.stringify(data)),project=next.projects.find(x=>x.id===p.id);project.tasks.push({id:newId(),date:today(),title,detail,sourceUrl:url.href,mode:'study',done:false});if(!commit(next))return false;render();return true;};
 window.cv64MissionBrief=()=>{const p=data.projects.find(x=>x.id==='missao-040127');return p?{done:p.tasks.filter(t=>t.done).length,total:p.tasks.length,pending:p.tasks.filter(t=>!t.done&&t.date<=today()).length}:null;};
 window.cv64OpenMissionToday=()=>{const p=data.projects.find(x=>x.id==='missao-040127');if(p){data.active=p.id;save(KEY,data);selDate=today();}window.go?.('mentor');const el=$('pc63-panel');if(el){el.open=true;render();el.scrollIntoView({block:'start'});}};
+const missionProject=()=>data.projects.find(x=>x.id==='missao-040127');
+window.cv63Mission={today,tasks:()=>arr(missionProject()?.tasks),daysLeft:()=>span(today(),missionProject()?.target||'2027-01-04'),
+ setDone(id,on){const next=JSON.parse(JSON.stringify(data)),t=next.projects.find(x=>x.id==='missao-040127')?.tasks.find(x=>x.id===id);if(!t)return false;t.done=Boolean(on);if(!commit(next))return false;render();return true;},
+ practice(id){const p=missionProject(),t=p?.tasks.find(x=>x.id===id);if(!t)return;data.active=p.id;save(KEY,data);selDate=validDate(t.date)?t.date:today();render();launch(t.mode,t);},
+ panel:window.cv64OpenMissionToday};
 window.cv63Internals={metrics,mission,span,context,sessions,attempts,missionTasks,migrateMission};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
 })();
