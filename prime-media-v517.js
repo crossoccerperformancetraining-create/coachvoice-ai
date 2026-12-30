@@ -77,6 +77,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act=resear
 window.cv66ResumeTV=id=>{const n=find(id);if(!n)return;window.cvPrimeMediaOpen?.();page.querySelector('[data-tab=recent]')?.click();watch(n);};
 window.cv65CollectionSources=()=>collectionMaterials(currentCollection());
 // Dados e ações usados pela tela de TV (prime-tv-v670.js).
+window.cvTVLoad=()=>getCatalogue();
 window.cvTVStop=()=>{stopVideo();};
 window.cvTVData=()=>({page,channels,episodes,again:resumable(),position:id=>window.cv66VideoPosition?.(id)||0,items:[...new Map(Object.values(feeds).flatMap(f=>f.items||[]).filter(validItem).map(n=>[n.id,n])).values()].sort((a,b)=>Date.parse(b.publishedAt)-Date.parse(a.publishedAt))});
 // Reprodução contínua: fila de vídeos ou a lista de envios do próprio canal.

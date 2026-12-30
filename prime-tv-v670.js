@@ -42,11 +42,12 @@ function render(home=true){
  else{const f=pickFeatured(items),rest=items.filter(n=>n.id!==f?.id);
   body=(window.cvLive?.html()||'')+on+(f?`<article class="cv670-hero" data-video="${esc(f.id)}"><button data-act="watch">${thumb(f.id)}<span><b>EM DESTAQUE</b><strong>${esc(title(f))}</strong><small>${esc(f.publisher)} · ${esc(ago(f.publishedAt))}</small><em>▶ Assistir</em></span></button></article>`:'')
   +row('Continuar assistindo',d.again.map(n=>tile(n,n.seconds)).join(''))
+  +row('Meus times',window.cvBoard?.teams().length?rest.filter(n=>window.cvBoard.mine(n)).slice(0,12).map(n=>tile(n,0)).join(''):'')
   +row('Transmissões recentes',mix(rest.filter(n=>isBroadcast(n)&&!window.cvLive?.has(n.id)),ALL).map(n=>tile(n,0)).join(''))
   +ROWS.map((r,i)=>row(r[0],pick(rest.filter(n=>!isShort(n)),r).map(n=>tile(n,0)).join(''),i)).join('')
   +row('Podcasts CoachVoice',d.episodes.slice(0,10).map((e,i)=>`<article class="cv670-tile"><button data-episode="${i}"><span class="cv670-pic cv670-cover"><b>${esc(e.topic||'Futebol')}</b><em>▶ Ouvir</em></span><strong>${esc(e.title)}</strong><small>Episódio original · IA</small></button></article>`).join(''))
   +row('Lances rápidos',rest.filter(isShort).slice(0,12).map(n=>tile(n,0)).join(''));}
- const html=strip+body;if(html===drawn)return;
+ const html=strip+(station?'':'<div class="cv611-short"><button data-board="clips">✎ Prancheta</button><button data-board="xray">Raio-X</button><button data-board="teams">★ Meus times</button></div>')+body;if(html===drawn)return;
  const keep=[...root.querySelectorAll('.cv670-stations,.cv670-rail')].map(x=>x.scrollLeft);const gradeOpen=root.querySelector('.cv690-grade')?.open;drawn=html;root.innerHTML=html;if(gradeOpen&&root.querySelector('.cv690-grade'))root.querySelector('.cv690-grade').open=true;
  [...root.querySelectorAll('.cv670-stations,.cv670-rail')].forEach((x,i)=>{if(keep[i])x.scrollLeft=keep[i];});
  root.querySelectorAll('img').forEach(i=>i.onerror=()=>i.remove());
@@ -58,7 +59,7 @@ const queue=i=>window.cvTVQueue(ROWS[i][0],ROWS[i][1],ROWS[i][2]?window.cvPanora
 const tune=id=>window.cvTVSet?.open(id);
 // Programa do horário: é o que passa no canal 01 da TV.
 function programme(){const g=window.cvPanorama?.GRADE[window.cvPanorama.current()],items=window.cvTVData().items.filter(n=>!isShort(n)),list=mix(g?.market?items.filter(window.cvPanorama.isMarket):items,g?.ids||ALL,24);return list.length?list:mix(items,ALL,24);}
-function click(e){const b=e.target.closest('button');if(!b||window.cvLive?.click(b))return;if(b.dataset.grade!==undefined)return window.cvPanorama.start(Number(b.dataset.grade));if(b.dataset.queue!==undefined)return queue(Number(b.dataset.queue));if(b.dataset.tvset!==undefined)return window.cvTVSet?.open();if(b.dataset.tune)return tune(b.dataset.tune);if(b.dataset.station!==undefined){station=b.dataset.station===station?'':b.dataset.station;render();}else if(b.dataset.episode!==undefined)window.cvTVListen?.(Number(b.dataset.episode));}
+function click(e){const b=e.target.closest('button');if(!b||window.cvLive?.click(b))return;if(b.dataset.grade!==undefined)return window.cvPanorama.start(Number(b.dataset.grade));if(b.dataset.queue!==undefined)return queue(Number(b.dataset.queue));if(b.dataset.board)return window.cvBoard?.open(b.dataset.board);if(b.dataset.tvset!==undefined)return window.cvTVSet?.open();if(b.dataset.tune)return tune(b.dataset.tune);if(b.dataset.station!==undefined){station=b.dataset.station===station?'':b.dataset.station;render();}else if(b.dataset.episode!==undefined)window.cvTVListen?.(Number(b.dataset.episode));}
 // Abaixo do vídeo aberto: o próximo do mesmo canal.
 window.cvTVNow=(n,host)=>{const d=window.cvTVData?.();const next=d?.items.filter(x=>!window.cvEmbed?.off(x)&&x.channel===n.channel&&x.id!==n.id&&!isShort(x)&&Date.parse(x.publishedAt)<=Date.parse(n.publishedAt))[0]||d?.items.find(x=>x.id!==n.id&&!isShort(x));if(!next)return;const box=document.createElement('div');box.className='cv670-next';box.innerHTML=`<small>A seguir</small><div data-video="${esc(next.id)}"><button data-act="watch">${thumb(next.id)}<span>${esc(title(next))}</span></button></div>`;host.append(box);box.querySelectorAll('img').forEach(i=>i.onerror=()=>i.remove());};
 window.cvTVRender=render;window.cvTVInternals={ALL,SHORT,COLORS,programme,isBroadcast,queueSrc,isShort,title,mix,pickFeatured,ROWS};
