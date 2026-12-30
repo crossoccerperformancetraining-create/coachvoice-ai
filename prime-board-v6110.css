@@ -32,3 +32,4 @@
 /* PRIME 6.12.0 — Inglês com futebol */
 .cvi-card{background:var(--p-card);border:1px solid var(--p-line);border-radius:18px;padding:16px;margin:14px 0;max-width:none}.cvi-card h3{margin-top:0}
 .cvi-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:8px}.cv611-page .cvi-list button{display:block;text-align:left;padding:11px 14px;font-weight:400}.cvi-list strong{display:block;color:var(--p-ink);font-size:16px}.cvi-list small{display:block;margin:3px 0;color:var(--p-dim);font-size:14px}.cvi-list em{display:block;color:var(--p-gold);font-size:14px;font-style:normal}
+.cv517-page #cv670-tv .cv670-pic em{background-color:#0b1c2e!important;color:#fff!important}
