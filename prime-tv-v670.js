@@ -7,14 +7,15 @@ const ROWS=[
  ['Futebol paulista · A2, A3 e A4',['ulissestv','escanteio','paulistao']],
  ['Entretenimento e bastidores',['desimpedidos','charla']],
  ['Seleção e competições',['cbf','libertadores','premierleague']],
+ ['Inglês com futebol',['tufe','coaches-en','rio','sky-pl']],
  ['Para o treinador',['footure','coaches-en','coaches-es','tatica-didatica']]
 ];
 const ALL=[...new Set(ROWS.flatMap(r=>r[1]))];
 // Vídeo publicado como transmissão. O feed público não informa se ainda está no ar, por isso o texto não promete.
 const isBroadcast=n=>/ao vivo/i.test(n.title)&&Date.now()-Date.parse(n.publishedAt)<48*3600000;
 const pick=(items,[,ids,market])=>mix(market?items.filter(n=>window.cvPanorama?.isMarket(n)):items,ids);
-const COLORS={xsports:'#b02a5b',ulissestv:'#1c4e9c',premierleague:'#4a1a5c',tntsports:'#7a1f6b',goat:'#1f5a3a',sportynet:'#a3231f',sbtsports:'#1c4e9c',nsports:'#24506d',cbf:'#0b6b3a',libertadores:'#6b5212',jpesportes:'#a02a1c',bandsports:'#1f4f8a',nicola:'#3a4a5c',desimpedidos:'#6a3fa0',cazetv:'#8a5a00',getv:'#0b6b3a','escanteio':'#8f2f1c',paulistao:'#9c1f2e','espn-br':'#b3202a','uol-esporte':'#8a4b00',charla:'#5b3fa0',trivela:'#1f5fa8',footure:'#23725c','coaches-en':'#2c4f8f','coaches-es':'#7a3b78','tatica-didatica':'#4a5c6b'};
-const SHORT={xsports:'X',ulissestv:'ULI',premierleague:'PL',tntsports:'TNT',goat:'GOAT',sportynet:'SPY',sbtsports:'SBT',nsports:'NSP',cbf:'CBF',libertadores:'LIB',jpesportes:'JP',bandsports:'BAND',nicola:'NIC',desimpedidos:'DES',cazetv:'CAZÉ',getv:'ge',escanteio:'ESC',paulistao:'FPF','espn-br':'ESPN','uol-esporte':'UOL',charla:'CHA',trivela:'TRI',footure:'FTR','coaches-en':'CV',"coaches-es":'CV es','tatica-didatica':'TD'};
+const COLORS={rio:'#8f2f1c','sky-pl':'#1c4e9c',tufe:'#0b6b3a',xsports:'#b02a5b',ulissestv:'#1c4e9c',premierleague:'#4a1a5c',tntsports:'#7a1f6b',goat:'#1f5a3a',sportynet:'#a3231f',sbtsports:'#1c4e9c',nsports:'#24506d',cbf:'#0b6b3a',libertadores:'#6b5212',jpesportes:'#a02a1c',bandsports:'#1f4f8a',nicola:'#3a4a5c',desimpedidos:'#6a3fa0',cazetv:'#8a5a00',getv:'#0b6b3a','escanteio':'#8f2f1c',paulistao:'#9c1f2e','espn-br':'#b3202a','uol-esporte':'#8a4b00',charla:'#5b3fa0',trivela:'#1f5fa8',footure:'#23725c','coaches-en':'#2c4f8f','coaches-es':'#7a3b78','tatica-didatica':'#4a5c6b'};
+const SHORT={rio:'RIO','sky-pl':'SKY',tufe:'TUFE',xsports:'X',ulissestv:'ULI',premierleague:'PL',tntsports:'TNT',goat:'GOAT',sportynet:'SPY',sbtsports:'SBT',nsports:'NSP',cbf:'CBF',libertadores:'LIB',jpesportes:'JP',bandsports:'BAND',nicola:'NIC',desimpedidos:'DES',cazetv:'CAZÉ',getv:'ge',escanteio:'ESC',paulistao:'FPF','espn-br':'ESPN','uol-esporte':'UOL',charla:'CHA',trivela:'TRI',footure:'FTR','coaches-en':'CV',"coaches-es":'CV es','tatica-didatica':'TD'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const isShort=n=>/#shorts?\b/i.test(n.title+' '+(n.description||''));
 const title=n=>String(n.title).replace(/\s*#[\p{L}\d_]+/gu,'').replace(/\s*\|\s*$/,'').trim()||n.title;
@@ -23,7 +24,7 @@ const clock=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const thumb=id=>`<img src="https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer">`;
 let station='',root=null,drawn='';
 // Destaque: o vídeo recente mais novo que não seja curto, alternando para não repetir sempre o mesmo canal.
-function pickFeatured(items){const fresh=items.filter(n=>!isShort(n)&&!window.cvEmbed?.off(n)&&Date.now()-Date.parse(n.publishedAt)<3*86400000);const pool=[...new Map(fresh.map(n=>[n.channel,n]).reverse()).values()];if(!pool.length)return items.find(n=>!isShort(n))||null;return pool[new Date().getHours()%pool.length];}
+function pickFeatured(items){const fresh=items.filter(n=>!isShort(n)&&!['rio','sky-pl'].includes(n.channel)&&!window.cvEmbed?.off(n)&&Date.now()-Date.parse(n.publishedAt)<3*86400000);const pool=[...new Map(fresh.map(n=>[n.channel,n]).reverse()).values()];if(!pool.length)return items.find(n=>!isShort(n))||null;return pool[new Date().getHours()%pool.length];}
 // Mistura os canais de uma fileira para um canal muito ativo não esconder os outros.
 function mix(items,ids,limit=12){const by=ids.map(id=>items.filter(n=>n.channel===id)),out=[];for(let i=0;out.length<limit&&by.some(x=>x[i]);i++)for(const list of by)if(list[i]&&out.length<limit)out.push(list[i]);return out;}
 const tile=(n,pos)=>`<article class="cv670-tile" data-video="${esc(n.id)}"><button data-act="watch"><span class="cv670-pic">${thumb(n.id)}${window.cvEmbed?.off(n)?'<em>Abre no YouTube ↗</em>':pos?`<em>▶ ${clock(pos)}</em>`:''}</span><strong>${esc(title(n))}</strong><small>${esc(n.publisher)}${pos?'':' · '+esc(ago(n.publishedAt))}</small></button></article>`;
@@ -58,7 +59,7 @@ window.cvTVQueue=(name,ids,filter)=>{const d=window.cvTVData?.();if(!d)return;co
 const queue=i=>window.cvTVQueue(ROWS[i][0],ROWS[i][1],ROWS[i][2]?window.cvPanorama?.isMarket:null);
 const tune=id=>window.cvTVSet?.open(id);
 // Programa do horário: é o que passa no canal 01 da TV.
-function programme(){const g=window.cvPanorama?.GRADE[window.cvPanorama.current()],items=window.cvTVData().items.filter(n=>!isShort(n)),list=mix(g?.market?items.filter(window.cvPanorama.isMarket):items,g?.ids||ALL,24);return list.length?list:mix(items,ALL,24);}
+function programme(){const g=window.cvPanorama?.GRADE[window.cvPanorama.current()],items=window.cvTVData().items.filter(n=>!isShort(n)),list=mix(g?.market?items.filter(window.cvPanorama.isMarket):items,g?.ids||ALL.filter(id=>id!=='rio'&&id!=='sky-pl'),24);return list.length?list:mix(items,ALL,24);}
 function click(e){const b=e.target.closest('button');if(!b||window.cvLive?.click(b))return;if(b.dataset.grade!==undefined)return window.cvPanorama.start(Number(b.dataset.grade));if(b.dataset.queue!==undefined)return queue(Number(b.dataset.queue));if(b.dataset.board)return window.cvBoard?.open(b.dataset.board);if(b.dataset.tvset!==undefined)return window.cvTVSet?.open();if(b.dataset.tune)return tune(b.dataset.tune);if(b.dataset.station!==undefined){station=b.dataset.station===station?'':b.dataset.station;render();}else if(b.dataset.episode!==undefined)window.cvTVListen?.(Number(b.dataset.episode));}
 // Abaixo do vídeo aberto: o próximo do mesmo canal.
 window.cvTVNow=(n,host)=>{const d=window.cvTVData?.();const next=d?.items.filter(x=>!window.cvEmbed?.off(x)&&x.channel===n.channel&&x.id!==n.id&&!isShort(x)&&Date.parse(x.publishedAt)<=Date.parse(n.publishedAt))[0]||d?.items.find(x=>x.id!==n.id&&!isShort(x));if(!next)return;const box=document.createElement('div');box.className='cv670-next';box.innerHTML=`<small>A seguir</small><div data-video="${esc(next.id)}"><button data-act="watch">${thumb(next.id)}<span>${esc(title(next))}</span></button></div>`;host.append(box);box.querySelectorAll('img').forEach(i=>i.onerror=()=>i.remove());};

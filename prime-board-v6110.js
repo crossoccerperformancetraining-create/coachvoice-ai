@@ -5,7 +5,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??f;}catch{return f;}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true;}catch{window.toast?.('Não foi possível salvar. Libere espaço no aparelho.');return false;}};
 const list=k=>{const v=read(k,[]);return Array.isArray(v)?v:[];};
-const TAGS=['Saída de bola','Ataque','Finalização','Pressão','Defesa','Transição','Bola parada','Jogador'];
+const TAGS=['Saída de bola','Ataque','Finalização','Pressão','Defesa','Transição','Bola parada','Jogador','Inglês'];
 const FIELDS=[['com','Com a bola'],['sem','Sem a bola'],['tran','Transições'],['bp','Bola parada'],['jog','Jogadores para observar'],['plano','Nosso plano de jogo']];
 const clock=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s%60).padStart(2,'0');};
 const seconds=t=>{const p=String(t||'').trim().split(':');if(p.length<2||p.length>3||p.some(x=>!/^\d{1,3}$/.test(x))||p.slice(1).some(x=>Number(x)>59))return null;return p.reduce((a,x)=>a*60+Number(x),0);};
